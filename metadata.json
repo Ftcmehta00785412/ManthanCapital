@@ -1,0 +1,8 @@
+{
+  "name": "Manthan Capital PTE",
+  "description": "Singapore-based investment firm specializing in startup venture funding and bespoke personal funding solutions.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
