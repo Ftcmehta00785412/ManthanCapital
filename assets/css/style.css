@@ -433,6 +433,13 @@ textarea:focus:not(:focus-visible),
   padding: 5.5rem 0 4.5rem;
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  /* The poster image is layered ON TOP of the navy gradient, so the hero keeps
+     its original appearance whenever no media is available. */
+  background-image: var(--hero-poster, none), linear-gradient(145deg, var(--color-navy-dark) 0%, var(--color-navy) 60%, var(--color-navy-light) 100%);
+  background-size: cover, 100% 100%;
+  background-position: center bottom, center center;
+  background-repeat: no-repeat, no-repeat;
 }
 
 .hero::before {
@@ -444,7 +451,131 @@ textarea:focus:not(:focus-visible),
   height: 100%;
   background: radial-gradient(circle at 80% 20%, rgba(184, 149, 106, 0.12) 0%, transparent 70%);
   pointer-events: none;
+  z-index: 2;
 }
+
+/* --------------------------------------------------------------------------
+   5b. Hero Background Video (Homepage only)
+   -------------------------------------------------------------------------- */
+
+/* The <video> sits behind the hero copy. It is always present in the markup
+   (so the hero never shifts) but its src is only assigned by JavaScript when
+   playback is appropriate. */
+.hero-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.hero-has-video .hero-video {
+  opacity: 1;
+}
+
+/* Dark navy scrim over the footage: ~60% opacity with a slightly denser
+   bottom edge, keeping the white headline, the gold eyebrow and both CTA
+   buttons above a 4.5:1 contrast ratio. */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 18, 32, 0.60) 0%,
+    rgba(11, 29, 51, 0.60) 55%,
+    rgba(7, 18, 32, 0.78) 100%
+  );
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+/* The scrim only applies once media is actually shown behind the hero */
+.hero-has-media::after {
+  opacity: 1;
+}
+
+/* Scene caption, bottom-left. Descriptive only: it does not imply that the
+   firm owns or occupies any specific building. */
+.hero-video-caption {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.25rem;
+  z-index: 3;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.72);
+  text-shadow: 0 1px 3px rgba(7, 18, 32, 0.6);
+  pointer-events: none;
+}
+
+/* Pause / play control, bottom-right. Icon only, 44px touch target. */
+.hero-video-toggle {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 232, 240, 0.35);
+  background-color: rgba(7, 18, 32, 0.55);
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.hero-video-toggle:hover {
+  background-color: rgba(7, 18, 32, 0.8);
+  border-color: var(--color-gold);
+  color: #ffffff;
+}
+
+.hero-video-toggle:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.hero-video-toggle[hidden] {
+  display: none;
+}
+
+.hero-video-toggle svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+/* The `hidden` attribute must win over the display rule above, otherwise
+   both icons render at once. */
+.hero-video-toggle svg[hidden] {
+  display: none;
+}
+
+/* The hero height is reserved by its own padding and copy, exactly as in the
+   original design. Every media layer (video, poster background, caption and
+   the pause/play control) is positioned out of the normal flow, so loading
+   the video can never shift the layout or move the hero copy. */
 
 .hero-content {
   position: relative;
@@ -1565,6 +1696,22 @@ textarea.form-control {
     width: 100%;
   }
 
+  /* Hero video: under 768px the poster is shown as a static background and
+     the video file is never downloaded. */
+  .hero-video {
+    display: none;
+  }
+
+  .hero-video-toggle {
+    display: none;
+  }
+
+  .hero-video-caption {
+    left: 1.25rem;
+    bottom: 1rem;
+    font-size: 0.72rem;
+  }
+
   /* Trust Bar */
   .trust-bar-inner {
     flex-direction: column;
@@ -1948,6 +2095,26 @@ textarea.form-control {
   .whatsapp-icon {
     width: 24px;
     height: 24px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   21. Hero Background Video — Reduced Motion
+   -------------------------------------------------------------------------- */
+/* Visitors who prefer reduced motion get the poster image only, with no
+   video playback and no pause/play control. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-video {
+    display: none;
+  }
+
+  .hero-video-toggle {
+    display: none;
+  }
+
+  .hero-video,
+  .hero::after {
+    transition: none;
   }
 }
 

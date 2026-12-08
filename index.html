@@ -74,6 +74,20 @@
   <main id="main-content">
     <!-- Hero Section -->
     <section class="hero" aria-labelledby="heroHeadline">
+      <!--
+        [PLACEHOLDER] Hero background video (Marina Bay, Singapore skyline)
+        ---------------------------------------------------------------
+        Supply your own files in /assets/video/ :
+          - marina-bay-hero.mp4    MP4 (H.264), 1920x1080, 8-15s, seamless loop, no audio, under 6 MB
+          - marina-bay-poster.jpg  JPG, 1920x1080, under 300 KB
+        The paths are defined once in assets/js/main.js (HERO_VIDEO).
+        The `src` below is intentionally left empty: JavaScript assigns it only
+        on screens 768px and wider, for visitors without reduced-motion
+        enabled and without Save-Data / a slow connection.
+        If the files are missing the hero falls back to its navy background.
+      -->
+      <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+
       <div class="container">
         <div class="hero-content">
           <span class="hero-tagline">Singapore Capital Partner</span>
@@ -93,6 +107,21 @@
           </div>
         </div>
       </div>
+
+      <!-- Scene caption (bottom-left). Descriptive only: it does not imply that
+           the firm owns or occupies any specific building. -->
+      <p class="hero-video-caption">Marina Bay, Singapore</p>
+
+      <!-- Pause / play control for the background video -->
+      <button type="button" class="hero-video-toggle" aria-label="Pause background video" aria-pressed="false" hidden>
+        <svg data-icon-pause width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+          <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+        </svg>
+        <svg data-icon-play width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+          <path d="M8 5.5v13a1 1 0 0 0 1.53.85l10.6-6.5a1 1 0 0 0 0-1.7L9.53 4.65A1 1 0 0 0 8 5.5z"></path>
+        </svg>
+      </button>
     </section>
 
     <!-- Trust Bar -->

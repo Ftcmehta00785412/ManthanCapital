@@ -5,6 +5,22 @@
 
 /**
  * ============================================================================
+ * HERO BACKGROUND VIDEO (Homepage only)
+ * ============================================================================
+ * Drop your supplied files into /assets/video/ :
+ *   - marina-bay-hero.mp4    (MP4 / H.264, 1080p, 8-15s, seamless loop, no audio, < 6 MB)
+ *   - marina-bay-poster.jpg  (1920x1080 JPG, < 300 KB)
+ * The video source is assigned by JavaScript only when it is appropriate to
+ * play it (desktop width, no reduced-motion, no data saver, fast connection).
+ * If the files are missing the hero simply keeps its navy background.
+ */
+const HERO_VIDEO = {
+  src: '/assets/video/marina-bay-hero.mp4',
+  poster: '/assets/video/marina-bay-poster.jpg'
+};
+
+/**
+ * ============================================================================
  * CENTRALIZED FORM ENDPOINT & DEPARTMENT ROUTING CONFIGURATION (100% Free)
  * ============================================================================
  * Free tier setup instructions:
@@ -115,6 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFormFeedback();
   initLegalModals();
   initCookieConsent();
+  initHeroVideo();
 });
 
 /**
@@ -721,5 +738,201 @@ function initCookieConsent() {
       window.openCookieConsent();
     });
   });
+}
+
+/**
+ * ============================================================================
+ * 10. HERO BACKGROUND VIDEO (Homepage only)
+ * ============================================================================
+ * Progressive-enhancement rules, in order:
+ *   1. The <video> element is always present in the markup so the hero never
+ *      shifts layout, but its `src` is ONLY assigned from JavaScript when the
+ *      visitor is on a screen >= 768px wide, has not asked for reduced motion,
+ *      and is not on a metered / slow connection.
+ *   2. If the video file is missing or fails to load, the video element is
+ *      removed and the hero keeps its original navy gradient background.
+ *   3. The poster image is applied as a CSS background on the hero so mobile
+ *      and reduced-motion visitors still see the skyline as a still image.
+ */
+function initHeroVideo() {
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+
+  const video = hero.querySelector('.hero-video');
+  const toggleBtn = hero.querySelector('.hero-video-toggle');
+  if (!video) return;
+
+  const MIN_WIDTH = 768;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+
+  const isSlowConnection = () => {
+    if (!connection) return false;
+    if (connection.saveData) return true;
+    const effectiveType = connection.effectiveType;
+    return effectiveType === 'slow-2g' || effectiveType === '2g' || effectiveType === '3g';
+  };
+
+  const shouldPlayVideo = () =>
+    window.innerWidth >= MIN_WIDTH &&
+    !prefersReducedMotion.matches &&
+    !isSlowConnection();
+
+  let userPaused = false;
+  let isInViewport = true;
+  let sourceApplied = false;
+  let posterApplied = false;
+
+  // --- Poster: shown as a static background -------------------------------
+  // The poster is probed first so the scrim is only applied when there really
+  // is an image behind the copy. If the poster file is missing, the hero
+  // keeps its original navy gradient with no scrim at all.
+  const probePoster = new Image();
+  probePoster.onload = () => {
+    posterApplied = true;
+    hero.style.setProperty('--hero-poster', `url("${HERO_VIDEO.poster}")`);
+    hero.classList.add('hero-has-media');
+  };
+  probePoster.onerror = () => {
+    // No poster available: fall back to the plain navy gradient.
+    posterApplied = false;
+    hero.style.removeProperty('--hero-poster');
+    if (!hero.classList.contains('hero-has-video')) {
+      hero.classList.remove('hero-has-media');
+    }
+  };
+  probePoster.src = HERO_VIDEO.poster;
+
+  // --- Fallback: drop the video entirely if the file cannot be loaded -------
+  const applyFallback = () => {
+    if (video.parentNode) video.parentNode.removeChild(video);
+    hero.classList.remove('hero-has-video');
+    if (!posterApplied) {
+      hero.classList.remove('hero-has-media');
+    }
+    if (toggleBtn) toggleBtn.hidden = true;
+  };
+
+  video.addEventListener('error', applyFallback, { once: true });
+
+  // --- Pause / play control ------------------------------------------------
+  const setToggleState = (isPlaying) => {
+    if (!toggleBtn) return;
+    toggleBtn.setAttribute('aria-label', isPlaying ? 'Pause background video' : 'Play background video');
+    toggleBtn.setAttribute('aria-pressed', isPlaying ? 'false' : 'true');
+    toggleBtn.classList.toggle('is-paused', !isPlaying);
+    toggleBtn.querySelectorAll('[data-icon-play], [data-icon-pause]').forEach(icon => {
+      icon.hidden = icon.dataset.iconPlay !== undefined
+        ? isPlaying
+        : !isPlaying;
+    });
+  };
+
+  const syncPlayback = () => {
+    if (!sourceApplied) return;
+    const shouldRun = !userPaused && isInViewport && !document.hidden;
+    if (shouldRun) {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => { /* Autoplay blocked: keep the poster. */ });
+      }
+      setToggleState(true);
+    } else {
+      video.pause();
+      setToggleState(false);
+    }
+  };
+
+  if (toggleBtn) {
+    toggleBtn.hidden = false;
+    toggleBtn.addEventListener('click', () => {
+      userPaused = !userPaused;
+      syncPlayback();
+    });
+  }
+
+  // --- Visibility: pause when the tab is hidden -----------------------------
+  document.addEventListener('visibilitychange', syncPlayback);
+
+  // --- Visibility: pause when the hero scrolls out of view ------------------
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        isInViewport = entry.isIntersecting;
+      });
+      syncPlayback();
+    }, { threshold: 0.01 });
+    observer.observe(hero);
+  }
+
+  // --- Load the source only when it is appropriate -------------------------
+  const loadVideo = () => {
+    if (sourceApplied) return;
+
+    if (!shouldPlayVideo()) {
+      // Keep the poster as the static background; nothing is downloaded.
+      setToggleState(false);
+      if (toggleBtn) toggleBtn.hidden = true;
+      return;
+    }
+
+    sourceApplied = true;
+    video.src = HERO_VIDEO.src;
+    video.poster = HERO_VIDEO.poster;
+    video.load();
+
+    const onReady = () => {
+      hero.classList.add('hero-has-video');
+      // The scrim must cover the footage even if no poster image exists.
+      hero.classList.add('hero-has-media');
+      syncPlayback();
+    };
+
+    if (video.readyState >= 2) {
+      onReady();
+    } else {
+      video.addEventListener('loadeddata', onReady, { once: true });
+      video.addEventListener('canplay', onReady, { once: true });
+    }
+  };
+
+  loadVideo();
+
+  // Re-evaluate when the viewport is resized across the 768px breakpoint.
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!shouldPlayVideo()) {
+        if (sourceApplied) {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+          sourceApplied = false;
+        }
+        hero.classList.remove('hero-has-video');
+        if (toggleBtn) toggleBtn.hidden = true;
+      } else {
+        loadVideo();
+      }
+    }, 200);
+  }, { passive: true });
+
+  // Re-evaluate if the visitor flips the reduced-motion preference.
+  if (typeof prefersReducedMotion.addEventListener === 'function') {
+    prefersReducedMotion.addEventListener('change', () => {
+      if (prefersReducedMotion.matches && sourceApplied) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        sourceApplied = false;
+        hero.classList.remove('hero-has-video');
+        if (toggleBtn) toggleBtn.hidden = true;
+      } else {
+        loadVideo();
+      }
+    });
+  }
 }
 

@@ -22,6 +22,33 @@ app.get('/:page', (req, res, next) => {
   next();
 });
 
+// Hero background video (homepage only).
+// Registered BEFORE the generic static handler so the explicit MIME types,
+// byte-range support and caching headers apply. `acceptRanges` lets the
+// browser stream and seek the MP4 properly.
+const VIDEO_MIME_TYPES = {
+  '.mp4': 'video/mp4',
+  '.m4v': 'video/mp4',
+  '.webm': 'video/webm',
+  '.ogv': 'video/ogg',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png'
+};
+
+app.use('/assets/video', express.static(path.join(__dirname, 'assets', 'video'), {
+  acceptRanges: true,
+  maxAge: '30d',
+  immutable: true,
+  setHeaders: (res, filePath) => {
+    const ext = path.extname(filePath).toLowerCase();
+    if (VIDEO_MIME_TYPES[ext]) {
+      res.setHeader('Content-Type', VIDEO_MIME_TYPES[ext]);
+    }
+    res.setHeader('Accept-Ranges', 'bytes');
+  }
+}));
+
 // Serve static assets with clean URL support (resolves /startups to startups.html)
 app.use(express.static(__dirname, { extensions: ['html'] }));
 
