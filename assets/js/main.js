@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFileUploadValidation();
   initFormFeedback();
   initLegalModals();
+  initCookieConsent();
 });
 
 /**
@@ -329,3 +330,122 @@ function initLegalModals() {
     }
   });
 }
+
+/**
+ * 9. PDPA-Compliant Cookie Consent Banner & Focus Trap
+ */
+function initCookieConsent() {
+  const overlay = document.getElementById('cookieOverlay');
+  const modal = document.getElementById('cookieModal');
+  const btnAccept = document.getElementById('btnCookieAccept');
+  const btnReject = document.getElementById('btnCookieReject');
+  const btnCustomize = document.getElementById('btnCookieCustomize');
+  const customizePanel = document.getElementById('cookieCustomizePanel');
+  const analyticsCheckbox = document.getElementById('cookieAnalytics');
+
+  if (!overlay || !modal || !btnAccept || !btnReject || !btnCustomize) return;
+
+  const STORAGE_KEY = 'cookie_consent';
+  const savedConsent = localStorage.getItem(STORAGE_KEY);
+
+  let isCustomizeOpen = false;
+  let previousActiveElement = null;
+
+  const showBanner = () => {
+    previousActiveElement = document.activeElement;
+    overlay.classList.add('visible');
+    setTimeout(() => {
+      btnAccept.focus();
+    }, 100);
+  };
+
+  const hideBanner = () => {
+    overlay.classList.remove('visible');
+    if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
+      previousActiveElement.focus();
+    }
+  };
+
+  // Check on load: only display if user has not previously made a choice
+  if (!savedConsent) {
+    setTimeout(showBanner, 300);
+  }
+
+  // Accept All handler
+  btnAccept.addEventListener('click', () => {
+    localStorage.setItem(STORAGE_KEY, 'accepted');
+    hideBanner();
+    console.log('Cookies accepted');
+  });
+
+  // Reject All handler
+  btnReject.addEventListener('click', () => {
+    localStorage.setItem(STORAGE_KEY, 'rejected');
+    hideBanner();
+    console.log('Non-essential cookies rejected');
+  });
+
+  // Customize handler
+  btnCustomize.addEventListener('click', () => {
+    if (!isCustomizeOpen) {
+      if (customizePanel) {
+        customizePanel.hidden = false;
+        isCustomizeOpen = true;
+        btnCustomize.textContent = 'Save Preferences';
+        btnCustomize.setAttribute('aria-expanded', 'true');
+      }
+    } else {
+      const analyticsAccepted = analyticsCheckbox ? analyticsCheckbox.checked : false;
+      const preferenceValue = analyticsAccepted ? 'custom_accepted' : 'custom_rejected';
+      localStorage.setItem(STORAGE_KEY, preferenceValue);
+      hideBanner();
+      console.log('Custom cookie preferences saved:', {
+        necessary: true,
+        analytics: analyticsAccepted
+      });
+    }
+  });
+
+  // Keyboard navigation & Focus Trap inside cookie modal
+  overlay.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      const focusableElements = modal.querySelectorAll('button, [href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])');
+      const focusable = Array.prototype.filter.call(focusableElements, el => !el.hidden && el.offsetParent !== null && !el.disabled);
+      if (focusable.length === 0) return;
+
+      const firstElement = focusable[0];
+      const lastElement = focusable[focusable.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === firstElement) {
+          e.preventDefault();
+          lastElement.focus();
+        }
+      } else {
+        if (document.activeElement === lastElement) {
+          e.preventDefault();
+          firstElement.focus();
+        }
+      }
+    }
+  });
+
+  // Optional trigger for users to re-open preferences
+  window.openCookieConsent = () => {
+    if (customizePanel) {
+      customizePanel.hidden = false;
+      isCustomizeOpen = true;
+      btnCustomize.textContent = 'Save Preferences';
+      btnCustomize.setAttribute('aria-expanded', 'true');
+    }
+    showBanner();
+  };
+
+  document.querySelectorAll('[data-open-modal="cookies"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.openCookieConsent();
+    });
+  });
+}
+

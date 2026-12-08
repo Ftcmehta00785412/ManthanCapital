@@ -340,6 +340,7 @@
           <div class="footer-legal-links">
             <a href="#" data-open-modal="privacy">Privacy Policy (PDPA)</a>
             <a href="#" data-open-modal="terms">Terms of Use</a>
+            <a href="#" data-open-modal="cookies">Cookie Preferences</a>
             <a href="contact.html">Legal & Compliance</a>
           </div>
         </div>
@@ -381,6 +382,57 @@
       </div>
     </div>
   </div>
+
+  <!-- PDPA Cookie Consent Banner Overlay -->
+  <div class="cookie-overlay" id="cookieOverlay" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" aria-describedby="cookieModalDesc">
+    <div class="cookie-modal" id="cookieModal">
+      <div class="cookie-content">
+        <h3 class="cookie-title" id="cookieModalTitle">We value your privacy</h3>
+        <p class="cookie-desc" id="cookieModalDesc">
+          We use cookies and related technologies to enhance your browsing experience, analyze site usage, and support our institutional services in compliance with Singapore's Personal Data Protection Act (PDPA). You can choose to accept all cookies, customize your preferences, or decline non-essential cookies.
+        </p>
+
+        <!-- Expandable Customize Panel -->
+        <div class="cookie-customize-panel" id="cookieCustomizePanel" hidden>
+          <div class="cookie-category">
+            <div class="cookie-category-header">
+              <span class="cookie-cat-name">Strictly Necessary Cookies</span>
+              <span class="cookie-cat-status">Always Active</span>
+            </div>
+            <p class="cookie-cat-desc">Essential for website security, accessibility, and regulatory session management. These cannot be disabled.</p>
+          </div>
+          <div class="cookie-category">
+            <div class="cookie-category-header">
+              <label for="cookieAnalytics" class="cookie-cat-label">
+                <input type="checkbox" id="cookieAnalytics" checked>
+                <span class="cookie-cat-name">Analytics & Performance</span>
+              </label>
+              <span class="cookie-cat-optional">Optional</span>
+            </div>
+            <p class="cookie-cat-desc">Enables traffic metrics and anonymized telemetry to optimize institutional workflows and performance.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cookie-actions">
+        <button type="button" class="btn-cookie-outline" id="btnCookieCustomize" aria-expanded="false">Customize</button>
+        <button type="button" class="btn-cookie-outline" id="btnCookieReject">Reject All</button>
+        <button type="button" class="btn-cookie-solid" id="btnCookieAccept">Accept All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Quick Connect Button -->
+  <a href="https://wa.me/6591234567?text=Hello%20Manthan%20Capital%2C%20I%20would%20like%20to%20inquire%20about%20funding%20solutions." 
+     class="whatsapp-float-btn" 
+     target="_blank" 
+     rel="noopener noreferrer" 
+     aria-label="Chat with Manthan Capital on WhatsApp">
+    <svg class="whatsapp-icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+      <path d="M16.02 2C8.28 2 2 8.27 2 16c0 2.65.73 5.13 2 7.25L2 30l7.02-1.96C11.04 29.23 13.46 30 16.02 30c7.74 0 14.02-6.27 14.02-14S23.76 2 16.02 2zm8.17 19.86c-.34.96-1.7 1.83-2.76 2.06-.73.16-1.68.29-4.88-1.04-4.09-1.7-6.73-5.83-6.93-6.11-.2-.27-1.67-2.22-1.67-4.24s1.05-3.01 1.43-3.43c.38-.41.83-.52 1.1-.52.28 0 .55 0 .79.02.26.01.6.09.93.84.34.78 1.17 2.85 1.28 3.06.1.21.17.45.03.73-.14.27-.21.45-.41.69-.21.24-.43.53-.62.71-.21.21-.42.43-.18.84.24.41 1.07 1.76 2.3 2.85 1.58 1.4 2.91 1.84 3.32 2.05.41.21.66.17.9-.1.24-.28 1.03-1.2 1.31-1.62.28-.41.55-.34.93-.21.38.14 2.41 1.14 2.83 1.34.41.21.69.31.79.48.1.18.1 1.01-.24 1.97z"/>
+    </svg>
+    <span class="whatsapp-label">Chat with Us</span>
+  </a>
 
   <script src="assets/js/main.js"></script>
 </body>
