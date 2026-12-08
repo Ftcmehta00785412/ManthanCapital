@@ -126,6 +126,27 @@ textarea:focus-visible,
   outline-offset: 3px;
 }
 
+/* Fallback for browsers without :focus-visible support */
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus,
+[tabindex]:focus {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+/* Suppress the ring on pointer interactions where :focus-visible is supported */
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* High visibility focus ring on dark navy surfaces */
 .site-header a:focus-visible,
 .site-header button:focus-visible,
@@ -869,7 +890,8 @@ textarea:focus-visible,
 }
 
 .form-control:focus {
-  outline: none;
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
   border-color: var(--color-gold);
   box-shadow: 0 0 0 3px rgba(184, 149, 106, 0.18);
 }
@@ -930,6 +952,17 @@ textarea.form-control {
   height: 100%;
   opacity: 0;
   cursor: pointer;
+}
+
+/* The native file input is visually hidden, so the wrapper shows the focus ring */
+.file-upload-box:has(.file-upload-input:focus-visible) {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.file-upload-input:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
 }
 
 .file-upload-icon {

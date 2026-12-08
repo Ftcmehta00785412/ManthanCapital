@@ -12,30 +12,98 @@
  *    - Create a free form at https://formspree.io and paste its URL below.
  * 2. File Uploads Support:
  *    - Formspree Free Tier DOES NOT support file uploads.
- *    - Leave SUPPORTS_FILE_UPLOADS = false. The pitch deck link is the primary
- *      required input, and the PDF file upload box remains hidden.
- *    - If using a service that accepts file uploads, set SUPPORTS_FILE_UPLOADS = true.
+ *    - Set `supportsFileUploads: false` on the endpoint(s). The pitch deck link
+ *      is the primary required input and the PDF upload box stays hidden.
+ *    - If you move to a service that accepts multipart/form-data uploads, set
+ *      `supportsFileUploads: true` on that endpoint only.
  * 3. Department Routing (Choose Option A or Option B):
- *    - Option A: Use separate Formspree forms per department in DEPARTMENT_ENDPOINTS.
- *    - Option B: Use one single Google Apps Script web app in APPS_SCRIPT_ROUTING_ENDPOINT
- *      which automatically reads the 'department' and 'department_email' fields.
- * 4. While endpoints contain 'placeholder', all forms run in secure simulation mode.
+ *    - Option A: separate Formspree forms per department in DEPARTMENT_ENDPOINTS.
+ *    - Option B: one Google Apps Script web app in APPS_SCRIPT_ROUTING_ENDPOINT
+ *      which routes on the 'department' and 'department_email' form fields.
+ *    - While endpoints contain 'placeholder', all forms run in secure simulation mode.
  */
-const FORMS_ENDPOINT = 'https://formspree.io/f/placeholder';
-
-// Set to true only if your endpoint supports multipart/form-data file uploads
-const SUPPORTS_FILE_UPLOADS = false;
+const FORMS_ENDPOINT = {
+  url: 'https://formspree.io/f/placeholder',
+  supportsFileUploads: false
+};
 
 // Option A: Department-specific free Formspree endpoints
 const DEPARTMENT_ENDPOINTS = {
-  ventures: 'https://formspree.io/f/placeholder_ventures', // ventures@manthancapital.com
-  private:  'https://formspree.io/f/placeholder_private',  // private@manthancapital.com
-  partners: 'https://formspree.io/f/placeholder_partners', // partners@manthancapital.com
-  privacy:  'https://formspree.io/f/placeholder_privacy'   // privacy@manthancapital.com
+  ventures: { url: 'https://formspree.io/f/placeholder_ventures', email: 'ventures@manthancapital.com', supportsFileUploads: false },
+  private:  { url: 'https://formspree.io/f/placeholder_private',  email: 'private@manthancapital.com',  supportsFileUploads: false },
+  partners: { url: 'https://formspree.io/f/placeholder_partners', email: 'partners@manthancapital.com', supportsFileUploads: false },
+  privacy:  { url: 'https://formspree.io/f/placeholder_privacy',  email: 'privacy@manthancapital.com',  supportsFileUploads: false }
 };
 
 // Option B: Single Google Apps Script routing endpoint (reads 'department' field)
-const APPS_SCRIPT_ROUTING_ENDPOINT = ''; // e.g., 'https://script.google.com/macros/s/.../exec'
+const APPS_SCRIPT_ROUTING_ENDPOINT = {
+  url: '', // e.g., 'https://script.google.com/macros/s/.../exec'
+  supportsFileUploads: false
+};
+
+/**
+ * Resolves the endpoint that should receive a given form's payload.
+ * Department routing is resolved per department (Option A) or delegated to a
+ * single Apps Script endpoint that routes on the dropdown value (Option B).
+ */
+function resolveEndpoint(form) {
+  const fallback = {
+    url: FORMS_ENDPOINT.url,
+    supportsFileUploads: !!FORMS_ENDPOINT.supportsFileUploads,
+    departmentEmail: null
+  };
+
+  if (!form) return fallback;
+
+  // Per-form override, e.g. <form data-supports-file-uploads="true">
+  const formUploadFlag = form.getAttribute('data-supports-file-uploads');
+  if (formUploadFlag !== null) {
+    fallback.supportsFileUploads = formUploadFlag === 'true';
+  }
+
+  if (form.id === 'contactForm') {
+    const deptSelect = form.querySelector('#contactDepartment');
+    const selectedOption = deptSelect ? deptSelect.options[deptSelect.selectedIndex] : null;
+    const deptKey = selectedOption ? (selectedOption.getAttribute('data-dept') || '') : '';
+    const deptEmail = selectedOption ? (selectedOption.getAttribute('data-email') || null) : null;
+
+    // Option B: one Apps Script endpoint routes on the dropdown value
+    if (APPS_SCRIPT_ROUTING_ENDPOINT.url && APPS_SCRIPT_ROUTING_ENDPOINT.url.trim() !== '') {
+      return {
+        url: APPS_SCRIPT_ROUTING_ENDPOINT.url.trim(),
+        supportsFileUploads: !!APPS_SCRIPT_ROUTING_ENDPOINT.supportsFileUploads,
+        departmentEmail: deptEmail
+      };
+    }
+
+    // Option A: one endpoint per department
+    const deptEndpoint = deptKey ? DEPARTMENT_ENDPOINTS[deptKey] : null;
+    if (deptEndpoint && deptEndpoint.url && !deptEndpoint.url.includes('placeholder')) {
+      return {
+        url: deptEndpoint.url,
+        supportsFileUploads: !!deptEndpoint.supportsFileUploads,
+        departmentEmail: deptEmail
+      };
+    }
+
+    // Department endpoint not configured yet: fall back to the global endpoint
+    fallback.departmentEmail = deptEmail;
+    return fallback;
+  }
+
+  const customAction = form.getAttribute('action') || '';
+  if (FORMS_ENDPOINT.url && !FORMS_ENDPOINT.url.includes('placeholder')) {
+    return fallback;
+  }
+  if (customAction && !customAction.includes('placeholder')) {
+    return {
+      url: customAction,
+      supportsFileUploads: !!FORMS_ENDPOINT.supportsFileUploads,
+      departmentEmail: null
+    };
+  }
+  return fallback;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   initStickyHeader();
@@ -107,16 +175,21 @@ function initMobileNavigation() {
 
 /**
  * 3. Highlight Current Page in Identical Shared Navbar
+ *    Works with both clean URLs (/startups) and legacy .html paths (/startups.html)
  */
 function initActiveNavHighlight() {
-  const rawPath = window.location.pathname.split('/').pop() || 'index';
-  const cleanPath = rawPath.replace(/\.html$/, '');
+  const normalize = (path) => {
+    const segment = (path || '').split('/').filter(Boolean).pop() || 'index';
+    return segment.replace(/\.html$/, '');
+  };
+
+  const cleanPath = normalize(window.location.pathname);
   const navLinks = document.querySelectorAll('.nav-link, .btn-nav-contact');
 
   navLinks.forEach(link => {
     const href = link.getAttribute('href') || '';
-    const linkPath = href.split('/').pop().replace(/\.html$/, '');
-    if (linkPath === cleanPath || (cleanPath === '' && (linkPath === 'index' || href === 'index.html'))) {
+    const linkPath = normalize(href);
+    if (linkPath === cleanPath) {
       link.classList.add('active');
     } else {
       link.classList.remove('active');
@@ -254,16 +327,25 @@ function initFileUploadValidation() {
 function initFormFeedback() {
   const forms = document.querySelectorAll('form[data-institutional-form]');
 
-  // Initialize PDF upload container visibility based on SUPPORTS_FILE_UPLOADS
+  // Initialize PDF upload container visibility based on the resolved endpoint's
+  // file-upload capability. The deck link stays the primary (required) input.
   const pdfUploadBox = document.getElementById('pdfUploadContainer');
   const deckLinkInput = document.getElementById('pitchDeckLink');
+  const startupFormEl = document.getElementById('startupForm');
+  const fileUploadSupported = startupFormEl
+    ? resolveEndpoint(startupFormEl).supportsFileUploads
+    : !!FORMS_ENDPOINT.supportsFileUploads;
+
   if (pdfUploadBox && deckLinkInput) {
-    if (SUPPORTS_FILE_UPLOADS) {
+    if (fileUploadSupported) {
       pdfUploadBox.style.display = 'block';
       deckLinkInput.removeAttribute('required');
     } else {
       pdfUploadBox.style.display = 'none';
       deckLinkInput.setAttribute('required', 'required');
+      // Prevent an empty file part from being posted to a link-only endpoint.
+      const fileInput = document.getElementById('pitchDeck');
+      if (fileInput) fileInput.disabled = true;
     }
   }
 
@@ -315,7 +397,7 @@ function initFormFeedback() {
         const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
         const hasLink = linkInput && linkInput.value.trim().length > 0;
 
-        if (SUPPORTS_FILE_UPLOADS) {
+        if (fileUploadSupported) {
           if (!hasFile && !hasLink) {
             e.preventDefault();
             if (statusContainer) {
@@ -348,30 +430,8 @@ function initFormFeedback() {
       }
 
       // 4. Resolve Target Endpoint (with department routing support)
-      let activeEndpoint = FORMS_ENDPOINT;
-
-      if (form.id === 'contactForm') {
-        if (APPS_SCRIPT_ROUTING_ENDPOINT && APPS_SCRIPT_ROUTING_ENDPOINT.trim() !== '') {
-          activeEndpoint = APPS_SCRIPT_ROUTING_ENDPOINT;
-        } else {
-          const deptSelectEl = form.querySelector('#contactDepartment');
-          const selectedOption = deptSelectEl ? deptSelectEl.options[deptSelectEl.selectedIndex] : null;
-          const deptKey = selectedOption ? (selectedOption.getAttribute('data-dept') || '') : '';
-
-          if (deptKey && DEPARTMENT_ENDPOINTS[deptKey] && !DEPARTMENT_ENDPOINTS[deptKey].includes('placeholder')) {
-            activeEndpoint = DEPARTMENT_ENDPOINTS[deptKey];
-          } else {
-            activeEndpoint = FORMS_ENDPOINT;
-          }
-        }
-      } else {
-        const customAction = form.getAttribute('action') || '';
-        if (FORMS_ENDPOINT && !FORMS_ENDPOINT.includes('placeholder')) {
-          activeEndpoint = FORMS_ENDPOINT;
-        } else if (customAction && !customAction.includes('placeholder')) {
-          activeEndpoint = customAction;
-        }
-      }
+      const endpoint = resolveEndpoint(form);
+      const activeEndpoint = endpoint.url;
 
       // 5. Disable submit button while sending
       const submitBtn = form.querySelector('button[type="submit"]');
@@ -382,7 +442,7 @@ function initFormFeedback() {
       }
 
       // 6. Handle submission (Simulation vs Live Endpoint)
-      if (activeEndpoint.includes('placeholder')) {
+      if (!activeEndpoint || activeEndpoint.includes('placeholder')) {
         e.preventDefault();
         setTimeout(() => {
           renderSubmissionSuccess(form);
@@ -390,6 +450,11 @@ function initFormFeedback() {
       } else {
         e.preventDefault();
         const formData = new FormData(form);
+        // Ensure the routed department reaches the endpoint even if the
+        // dropdown was changed without a 'change' event firing.
+        if (endpoint.departmentEmail) {
+          formData.set('department_email', endpoint.departmentEmail);
+        }
         fetch(activeEndpoint, {
           method: 'POST',
           body: formData,
@@ -550,6 +615,14 @@ function initCookieConsent() {
   let isCustomizeOpen = false;
   let previousActiveElement = null;
 
+  // The Analytics opt-in is unticked by default on a first visit. It is only
+  // pre-ticked when the visitor previously recorded an explicit analytics consent.
+  const syncAnalyticsCheckbox = () => {
+    if (!analyticsCheckbox) return;
+    const current = localStorage.getItem(STORAGE_KEY);
+    analyticsCheckbox.checked = current === 'accepted' || current === 'custom_accepted';
+  };
+
   const showBanner = () => {
     previousActiveElement = document.activeElement;
     overlay.classList.add('visible');
@@ -588,6 +661,7 @@ function initCookieConsent() {
   btnCustomize.addEventListener('click', () => {
     if (!isCustomizeOpen) {
       if (customizePanel) {
+        syncAnalyticsCheckbox();
         customizePanel.hidden = false;
         isCustomizeOpen = true;
         btnCustomize.textContent = 'Save Preferences';
@@ -632,6 +706,7 @@ function initCookieConsent() {
   // Optional trigger for users to re-open preferences
   window.openCookieConsent = () => {
     if (customizePanel) {
+      syncAnalyticsCheckbox();
       customizePanel.hidden = false;
       isCustomizeOpen = true;
       btnCustomize.textContent = 'Save Preferences';

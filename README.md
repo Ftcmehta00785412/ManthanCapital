@@ -30,9 +30,35 @@ Built in pure **vanilla HTML5, CSS3, and minimal JavaScript**. Zero build steps,
 │   └── images/
 │       ├── logo.svg           # Institutional brand monogram and wordmark
 │       ├── logo-light.svg     # White/gold logo variant for dark backgrounds & footer
-│       └── favicon.svg        # Crisp institutional favicon
+│       ├── favicon.svg        # Crisp institutional favicon (vector source of truth)
+│       ├── favicon.ico        # Multi-resolution raster favicon fallback
+│       ├── favicon-16.png     # 16x16 raster favicon
+│       ├── favicon-32.png     # 32x32 raster favicon
+│       ├── apple-touch-icon.png # 180x180 iOS home-screen icon
+│       └── og-image.png       # 1200x630 Open Graph / Twitter card image
 └── README.md                  # Project documentation & deployment guide
 ```
+
+---
+
+## 🔗 Clean URLs
+
+The site is served with **clean, extensionless URLs**. The Express server
+(`server.js`) resolves them natively and permanently redirects legacy `.html`
+paths to their canonical form:
+
+| Clean URL | Legacy path (301 →) |
+| --- | --- |
+| `/` | `/index.html` |
+| `/startups` | `/startups.html` |
+| `/personal-funding` | `/personal-funding.html` |
+| `/about` | `/about.html` |
+| `/contact` | `/contact.html` |
+
+Canonical links, `og:url` tags, and `sitemap.xml` all reference the clean
+forms. On static hosts (e.g. Netlify) the same clean paths work because the
+`.html` files sit at the site root and are resolved by the host's default
+pretty-URL handling.
 
 ---
 
@@ -115,18 +141,59 @@ Log in to your DNS registrar (e.g., Cloudflare, Namecheap, GoDaddy, Singtel, or 
 
 ## 📨 Connecting Live Form Endpoints (Formspree)
 
-All web forms on the site point to a Formspree endpoint placeholder:
-```html
-<form action="https://formspree.io/f/placeholder" method="POST" ...>
+All form destinations are configured in one place — the top of
+`assets/js/main.js`. While the endpoint URLs still contain `placeholder`, every
+form runs in a safe **simulation mode** (no data leaves the browser).
+
+### Global endpoint (all forms)
+
+```js
+const FORMS_ENDPOINT = {
+  url: 'https://formspree.io/f/placeholder',
+  supportsFileUploads: false
+};
 ```
 
-To route submissions directly to your team's inboxes:
-1. Create a free account at [Formspree.io](https://formspree.io).
-2. Create your dedicated form endpoints:
-   - **Venture Pitch Submissions** (routes to `ventures@manthancapital.com`)
-   - **Personal Funding Inquiries** (routes to `private@manthancapital.com`)
-   - **General Contact & Inquiries** (routes to `info@manthancapital.com`)
-3. Copy the unique form endpoints (e.g., `https://formspree.io/f/xyzabcop`) and update the `action` attribute in `startups.html`, `personal-funding.html`, and `contact.html`.
+### Option A — a separate endpoint per department (recommended)
+
+The contact form routes on the **Department** dropdown. Give each department its
+own Formspree form and paste the IDs in `DEPARTMENT_ENDPOINTS`:
+
+```js
+const DEPARTMENT_ENDPOINTS = {
+  ventures: { url: 'https://formspree.io/f/xyzabcop', email: 'ventures@manthancapital.com', supportsFileUploads: false },
+  private:  { url: 'https://formspree.io/f/yourdefg', email: 'private@manthancapital.com',  supportsFileUploads: false },
+  partners: { url: 'https://formspree.io/f/yourhijk', email: 'partners@manthancapital.com', supportsFileUploads: false },
+  privacy:  { url: 'https://formspree.io/f/yourlmno', email: 'privacy@manthancapital.com',  supportsFileUploads: false }
+};
+```
+
+The `data-dept` value on each `<option>` in `contact.html` must match the key
+here. The selected department's email is also sent as the `department_email`
+field, so a single inbox can still split submissions if you prefer.
+
+### Option B — one Apps Script endpoint that routes on the dropdown
+
+```js
+const APPS_SCRIPT_ROUTING_ENDPOINT = {
+  url: 'https://script.google.com/macros/s/XXXXXXXX/exec',
+  supportsFileUploads: false
+};
+```
+
+The script reads the `department` and `department_email` fields from the
+payload and forwards each submission to the right inbox.
+
+### File uploads vs. the pitch deck link
+
+The **pitch deck link is the primary (required) input** on the startup form.
+The PDF upload box is hidden unless the resolved endpoint sets
+`supportsFileUploads: true` — Formspree's free tier does not accept file
+uploads, so it stays hidden by default. You can also override this per form:
+
+```html
+<form data-supports-file-uploads="true" ...>
+```
 
 ---
 
