@@ -170,6 +170,70 @@
       </div>
     </section>
 
+    <!-- What We Look For Section -->
+    <section class="criteria-section" id="criteria" aria-labelledby="criteriaTitle" style="padding: 5rem 0; background-color: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);">
+      <div class="container">
+        <div class="text-center" style="max-width: 780px; margin: 0 auto 3.5rem;">
+          <span class="section-label">Investment Criteria</span>
+          <h2 class="section-title" id="criteriaTitle">What We Look For</h2>
+          <p class="section-desc">
+            We partner with high-conviction founders building scalable, defensible technology moats across Southeast Asia and India.
+          </p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.75rem; margin-bottom: 2.5rem;">
+          <!-- Stage -->
+          <div style="background: var(--color-surface-alt); padding: 2rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+            <div style="font-size: 0.8rem; font-weight: 700; color: #7a5c2d; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem;">01 / Investment Stage</div>
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.75rem;">Pre-Seed, Seed & Series A</h3>
+            <p style="font-size: 0.92rem; color: var(--color-text-muted); line-height: 1.6;">
+              From early functional prototypes with demonstrable user engagement to scaling companies demonstrating repeatable unit economics and sales momentum.
+            </p>
+          </div>
+
+          <!-- Ticket Size -->
+          <div style="background: var(--color-surface-alt); padding: 2rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+            <div style="font-size: 0.8rem; font-weight: 700; color: #7a5c2d; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem;">02 / Capital Allocation</div>
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.75rem;">Ticket Size: [US$250,000 – US$1,500,000]</h3>
+            <p style="font-size: 0.92rem; color: var(--color-text-muted); line-height: 1.6;">
+              Typical initial commitment ranges from <strong>[US$250,000 to US$1,500,000]</strong> per company, with dedicated reserves allocated for pro-rata follow-on rounds.
+            </p>
+          </div>
+
+          <!-- Target Sectors -->
+          <div style="background: var(--color-surface-alt); padding: 2rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+            <div style="font-size: 0.8rem; font-weight: 700; color: #7a5c2d; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem;">03 / Core Domains</div>
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.75rem;">FinTech, SaaS & Deep Tech / AI</h3>
+            <p style="font-size: 0.92rem; color: var(--color-text-muted); line-height: 1.6;">
+              Mission-critical B2B software, enterprise payment infrastructure, compliance automation, AI foundational systems, and defensible IP architecture.
+            </p>
+          </div>
+
+          <!-- Geography -->
+          <div style="background: var(--color-surface-alt); padding: 2rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+            <div style="font-size: 0.8rem; font-weight: 700; color: #7a5c2d; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem;">04 / Geographic Footprint</div>
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.75rem;">Singapore, Southeast Asia & India</h3>
+            <p style="font-size: 0.92rem; color: var(--color-text-muted); line-height: 1.6;">
+              Companies incorporated in or expanding across Singapore, ASEAN economies, and India, leveraging Singapore as their strategic regional treasury hub.
+            </p>
+          </div>
+        </div>
+
+        <!-- What We Do NOT Fund -->
+        <div style="background: #fff8f8; border: 1px solid #fed7d7; border-left: 4px solid #e53e3e; padding: 1.75rem 2rem; border-radius: var(--radius-sm);">
+          <h4 style="font-size: 1.05rem; font-weight: 700; color: #9b2c2c; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+            </svg>
+            What We Do Not Fund
+          </h4>
+          <p style="font-size: 0.9rem; color: #742a2a; line-height: 1.6; margin: 0;">
+            We strictly do not invest in: speculative crypto token projects, capital-intensive heavy manufacturing, non-scalable local retail operations, weapons, tobacco, or online gambling ventures.
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- Application Form Section -->
     <section class="form-section" id="apply" aria-labelledby="applyFormTitle">
       <div class="container container-narrow">
@@ -196,7 +260,7 @@
           </div>
 
           <!-- Native HTML5 Validated Form with Honeypot -->
-          <form action="https://formspree.io/f/placeholder" method="POST" enctype="multipart/form-data" data-institutional-form>
+          <form action="https://formspree.io/f/placeholder" method="POST" enctype="multipart/form-data" data-institutional-form id="startupForm">
             <!-- Honeypot anti-spam field -->
             <div class="honeypot-field" aria-hidden="true">
               <label for="startup_gotcha">Please leave this field empty</label>
@@ -223,6 +287,22 @@
                 <input type="email" id="workEmail" name="workEmail" required class="form-control" placeholder="founder@company.com" autocomplete="email">
               </div>
 
+              <!-- Phone (with Country Code) -->
+              <div class="form-group">
+                <label for="founderPhone" class="form-label">
+                  Phone (with Country Code) <span class="required-asterisk">*</span>
+                </label>
+                <input type="tel" id="founderPhone" name="founderPhone" required class="form-control" placeholder="+65 9123 4567 or +91 98765 43210" autocomplete="tel">
+              </div>
+
+              <!-- LinkedIn Profile URL -->
+              <div class="form-group">
+                <label for="founderLinkedIn" class="form-label">
+                  Founder LinkedIn Profile URL <span class="required-asterisk">*</span>
+                </label>
+                <input type="url" id="founderLinkedIn" name="founderLinkedIn" required class="form-control" placeholder="https://linkedin.com/in/founder" pattern="https?://.*" title="Must start with http:// or https://">
+              </div>
+
               <!-- Company Name -->
               <div class="form-group">
                 <label for="companyName" class="form-label">
@@ -239,6 +319,37 @@
                 <input type="url" id="website" name="website" required class="form-control" placeholder="https://example.com" pattern="https?://.*" title="Must be a valid URL starting with http:// or https://">
               </div>
 
+              <!-- Country of Incorporation -->
+              <div class="form-group">
+                <label for="countryIncorporation" class="form-label">
+                  Country of Incorporation <span class="required-asterisk">*</span>
+                </label>
+                <select id="countryIncorporation" name="countryIncorporation" required class="form-control">
+                  <option value="" disabled selected>Select Jurisdiction</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="India">India</option>
+                  <option value="United States (Delaware)">United States (Delaware)</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="Indonesia">Indonesia</option>
+                  <option value="Vietnam">Vietnam</option>
+                  <option value="Other">Other Global Jurisdiction</option>
+                </select>
+              </div>
+
+              <!-- Stage Dropdown -->
+              <div class="form-group">
+                <label for="stage" class="form-label">
+                  Fundraising Stage <span class="required-asterisk">*</span>
+                </label>
+                <select id="stage" name="stage" required class="form-control">
+                  <option value="" disabled selected>Select Funding Stage</option>
+                  <option value="Pre-seed">Pre-seed</option>
+                  <option value="Seed">Seed</option>
+                  <option value="Series A">Series A</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
               <!-- Sector Dropdown -->
               <div class="form-group">
                 <label for="sector" class="form-label">
@@ -249,20 +360,56 @@
                   <option value="FinTech">FinTech (Payments, Credit, DeFi, RegTech)</option>
                   <option value="SaaS">Enterprise & Vertical SaaS</option>
                   <option value="DeepTech_AI">Deep Tech & Applied Artificial Intelligence</option>
+                  <option value="Climate_CleanTech">Climate Tech & Clean Energy</option>
+                  <option value="HealthTech">HealthTech & BioTech</option>
                   <option value="Other">Other High-Growth Technology</option>
                 </select>
               </div>
 
-              <!-- Stage Dropdown -->
+              <!-- Amount Sought Dropdown -->
               <div class="form-group">
-                <label for="stage" class="form-label">
-                  Current Fundraising Stage <span class="required-asterisk">*</span>
+                <label for="amountSought" class="form-label">
+                  Amount Sought <span class="required-asterisk">*</span>
                 </label>
-                <select id="stage" name="stage" required class="form-control">
-                  <option value="" disabled selected>Select Funding Round</option>
-                  <option value="Pre-Seed">Pre-Seed</option>
-                  <option value="Seed">Seed</option>
-                  <option value="Series A">Series A</option>
+                <select id="amountSought" name="amountSought" required class="form-control">
+                  <option value="" disabled selected>Select Capital Range (USD)</option>
+                  <option value="< $250K">Less than US$250,000</option>
+                  <option value="$250K - $500K">US$250,000 – US$500,000</option>
+                  <option value="$500K - $1M">US$500,000 – US$1,000,000</option>
+                  <option value="$1M - $3M">US$1,000,000 – US$3,000,000</option>
+                  <option value="$3M+">US$3,000,000+</option>
+                </select>
+              </div>
+
+              <!-- Current Traction Short Text -->
+              <div class="form-group form-group-full">
+                <label for="currentTraction" class="form-label">
+                  Current Traction (Short Text: Revenue, Users, or Pilots) <span class="required-asterisk">*</span>
+                </label>
+                <input type="text" id="currentTraction" name="currentTraction" required class="form-control" placeholder="e.g. US$22K MRR (18% MoM growth), 14 paid enterprise pilot contracts, 65K MAUs">
+              </div>
+
+              <!-- Existing Investors (Optional) -->
+              <div class="form-group">
+                <label for="existingInvestors" class="form-label">
+                  Existing Investors <span style="font-weight: 400; color: #8fa0b5;">(Optional)</span>
+                </label>
+                <input type="text" id="existingInvestors" name="existingInvestors" class="form-control" placeholder="e.g. Angel investors, Antler, YC, institutional seed fund, or None">
+              </div>
+
+              <!-- How Did You Hear About Us (Optional) -->
+              <div class="form-group">
+                <label for="referralSource" class="form-label">
+                  How Did You Hear About Us? <span style="font-weight: 400; color: #8fa0b5;">(Optional)</span>
+                </label>
+                <select id="referralSource" name="referralSource" class="form-control">
+                  <option value="" selected>Select Source (Optional)</option>
+                  <option value="Founder Referral">Founder / Portfolio Referral</option>
+                  <option value="Venture Syndicate">Venture Capital Syndicate Partner</option>
+                  <option value="Industry Event">Singapore Tech Event / Conference</option>
+                  <option value="Press / Media">Press / Financial Publication</option>
+                  <option value="LinkedIn / Social">LinkedIn / Web Research</option>
+                  <option value="Other">Other</option>
                 </select>
               </div>
 
@@ -275,20 +422,37 @@
                 <span class="char-counter" id="briefPitch-counter">0 / 500 characters</span>
               </div>
 
-              <!-- Pitch Deck File Upload (PDF Only, 10MB Max) -->
-              <div class="form-group form-group-full">
-                <label for="pitchDeck" class="form-label">
-                  Pitch Deck (PDF Only, Max 10MB) <span class="required-asterisk">*</span>
+              <!-- Pitch Deck Section (PDF File OR Link - One of the two is required) -->
+              <div class="form-group form-group-full" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 1.5rem; margin-top: 0.5rem;">
+                <label class="form-label" style="font-size: 1rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.25rem;">
+                  Pitch Deck Submission <span class="required-asterisk">*</span>
                 </label>
-                <div class="file-upload-box">
-                  <input type="file" id="pitchDeck" name="pitchDeck" accept=".pdf,application/pdf" data-max-size="10" required class="file-upload-input">
-                  <svg class="file-upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-                  </svg>
-                  <p class="file-upload-text">Click or drag & drop your Pitch Deck PDF here</p>
-                  <p class="file-upload-hint">Supported format: PDF only. File size limit: 10 MB.</p>
+                <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 1.25rem;">
+                  Please provide your deck via <strong>PDF File Upload</strong> OR <strong>Pitch Deck Link</strong> (Google Drive, DocSend, Notion, etc.). <em>At least one of the two is required.</em>
+                </p>
+
+                <!-- Option A: File Upload (PDF Only, 10MB Max) -->
+                <div style="margin-bottom: 1.25rem;">
+                  <label for="pitchDeck" class="form-label" style="font-size: 0.88rem;">Option A: Upload PDF Deck (Max 10MB)</label>
+                  <div class="file-upload-box">
+                    <input type="file" id="pitchDeck" name="pitchDeck" accept=".pdf,application/pdf" data-max-size="10" class="file-upload-input">
+                    <svg class="file-upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                    <p class="file-upload-text">Click or drag & drop your Pitch Deck PDF here</p>
+                    <p class="file-upload-hint">Supported format: PDF only. File size limit: 10 MB.</p>
+                  </div>
+                  <div id="fileStatus" class="file-status-message"></div>
                 </div>
-                <div id="fileStatus" class="file-status-message"></div>
+
+                <div style="text-align: center; font-size: 0.85rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin: 1rem 0;">— OR —</div>
+
+                <!-- Option B: Deck Link -->
+                <div>
+                  <label for="pitchDeckLink" class="form-label" style="font-size: 0.88rem;">Option B: Pitch Deck Link (Google Drive, DocSend, Dropbox, etc.)</label>
+                  <input type="url" id="pitchDeckLink" name="pitchDeckLink" class="form-control" placeholder="https://docsend.com/view/... or https://drive.google.com/..." pattern="https?://.*" title="Must start with http:// or https://">
+                  <span style="font-size: 0.8rem; color: #64748b; display: block; margin-top: 0.35rem;">Ensure viewing permissions are enabled for committee review.</span>
+                </div>
               </div>
             </div>
 
@@ -300,7 +464,7 @@
               </label>
             </div>
 
-            <button type="submit" class="btn btn-gold btn-block" style="padding: 1rem; font-size: 1.05rem;">
+            <button type="submit" class="btn btn-gold btn-block" style="padding: 1rem; font-size: 1.05rem;" id="startupSubmitBtn">
               Submit Venture Pitch In Confidence
             </button>
           </form>
@@ -398,15 +562,25 @@
       <button class="modal-close-btn" aria-label="Close dialog">&times;</button>
       <h3 class="modal-title" id="privacyModalTitle">PDPA Privacy Policy</h3>
       <div class="modal-body">
-        <p>Manthan Capital PTE is committed to complying with the Personal Data Protection Act 2012 of Singapore ("PDPA").</p>
-        <h4>1. Collection of Data</h4>
-        <p>We collect personal information solely when voluntarily provided by founders, prospective clients, and authorized representatives for the preliminary evaluation of venture investments or private funding inquiries.</p>
-        <h4>2. Strict Confidentiality & Non-Collection of Sensitive Identifiers</h4>
-        <p>In adherence to Singapore Personal Data Protection Commission guidelines, we strictly do not collect National Registration Identity Card (NRIC) numbers, Foreign Identification Numbers (FIN), or passport copies on initial inquiry web forms.</p>
-        <h4>3. Use and Disclosure</h4>
-        <p>Your submitted pitch materials and contact details are treated with institutional discretion and will never be sold, rented, or transferred to third-party marketing brokers.</p>
-        <h4>4. Contact the Data Protection Officer</h4>
-        <p>For inquiries regarding data access or correction, contact our compliance desk at <code>privacy@manthancapital.com</code>.</p>
+        <p>Manthan Capital PTE is committed to complying with the Personal Data Protection Act 2012 of Singapore ("PDPA") and maintaining institutional confidentiality across all investor and founder engagements.</p>
+        
+        <h4>1. Collection & Purpose</h4>
+        <p>We collect personal and corporate contact data solely when voluntarily submitted for preliminary evaluation of venture investments or private funding inquiries. In compliance with Singapore Personal Data Protection Commission guidelines, we strictly do not collect National Registration Identity Card (NRIC) numbers, Foreign Identification Numbers (FIN), or passport copies on initial inquiry forms.</p>
+
+        <h4>2. Data Retention</h4>
+        <p>Personal data is retained only for as long as necessary to fulfill the operational and diligence purposes for which it was collected, or to satisfy legal, regulatory, accounting, or reporting requirements under Singapore corporate law. Once the retention period lapses, all digital and physical records are securely purged or anonymized.</p>
+
+        <h4>3. Cross-Border Data Transfers</h4>
+        <p>Where personal data is transferred across borders (for example, between Singapore and overseas investment syndicates or cloud infrastructure), Manthan Capital PTE ensures that the recipient jurisdiction provides a standard of protection comparable to Singapore's PDPA through legally binding agreements or recognized certification mechanisms.</p>
+
+        <h4>4. Your Individual Rights</h4>
+        <p>You have the right to request access to the personal data we hold about you, request corrections to inaccurate records, or withdraw your consent for future communications at any time. Upon receiving a withdrawal notice, we will cease processing your personal data within 10 Singapore business days, subject to regulatory retention mandates.</p>
+
+        <h4>5. Cross-Border Indian Residents Notice (DPDP Act, 2023)</h4>
+        <p>We also handle personal data of Indian residents in line with the Digital Personal Data Protection (DPDP) Act, 2023, ensuring transparent notice, purpose limitation, and lawful cross-border processing standards.</p>
+
+        <h4>6. Data Protection Officer (DPO) Contact</h4>
+        <p>For inquiries, access requests, or privacy grievances, contact our designated Data Protection Officer at <code>privacy@manthancapital.com</code> or by mail to: Data Protection Officer, Manthan Capital PTE, Level 28, Marina Bay Financial Centre Tower 2, 10 Marina Boulevard, Singapore 018983.</p>
       </div>
     </div>
   </div>
@@ -448,7 +622,7 @@
           <div class="cookie-category">
             <div class="cookie-category-header">
               <label for="cookieAnalytics" class="cookie-cat-label">
-                <input type="checkbox" id="cookieAnalytics" checked>
+                <input type="checkbox" id="cookieAnalytics">
                 <span class="cookie-cat-name">Analytics & Performance</span>
               </label>
               <span class="cookie-cat-optional">Optional</span>
@@ -460,8 +634,8 @@
 
       <div class="cookie-actions">
         <button type="button" class="btn-cookie-outline" id="btnCookieCustomize" aria-expanded="false">Customize</button>
-        <button type="button" class="btn-cookie-outline" id="btnCookieReject">Reject All</button>
-        <button type="button" class="btn-cookie-solid" id="btnCookieAccept">Accept All</button>
+        <button type="button" class="btn-cookie-solid btn-cookie-reject" id="btnCookieReject">Reject All</button>
+        <button type="button" class="btn-cookie-solid btn-cookie-accept" id="btnCookieAccept">Accept All</button>
       </div>
     </div>
   </div>

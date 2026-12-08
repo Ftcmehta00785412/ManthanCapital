@@ -3,6 +3,21 @@
  * Lightweight, vanilla JavaScript for navigation, accordions, and form validation.
  */
 
+/**
+ * ============================================================================
+ * CENTRALIZED FORM ENDPOINT CONFIGURATION (100% Free Services)
+ * ============================================================================
+ * Free tier setup instructions:
+ * 1. Formspree (Free tier: 50 submissions/month, zero credit card required):
+ *    - Sign up at https://formspree.io and create a free form.
+ *    - Replace 'https://formspree.io/f/placeholder' below with your live Formspree endpoint URL
+ *      (e.g., 'https://formspree.io/f/mqkvnzyz').
+ * 2. Alternatively, use a Google Apps Script web app endpoint (100% free, unlimited submissions).
+ * 3. While set to 'placeholder', all forms operate in client-side simulation mode
+ *    with instant validation, button state handling, and professional feedback.
+ */
+const FORMS_ENDPOINT = 'https://formspree.io/f/placeholder';
+
 document.addEventListener('DOMContentLoaded', () => {
   initStickyHeader();
   initMobileNavigation();
@@ -213,16 +228,48 @@ function initFileUploadValidation() {
 }
 
 /**
- * 7. Hardened Form Submission, Honeypot Check & Feedback
+ * 7. Hardened Form Submission, Department Routing, Pitch Deck Validation & Feedback
  */
 function initFormFeedback() {
   const forms = document.querySelectorAll('form[data-institutional-form]');
 
+  // Initialize Department routing on Contact form
+  const deptSelect = document.getElementById('contactDepartment');
+  const deptEmailInput = document.getElementById('departmentRoutingEmail');
+  if (deptSelect && deptEmailInput) {
+    deptSelect.addEventListener('change', () => {
+      const selectedOption = deptSelect.options[deptSelect.selectedIndex];
+      const targetEmail = selectedOption.getAttribute('data-email') || 'ventures@manthancapital.com';
+      deptEmailInput.value = targetEmail;
+    });
+  }
+
+  // Initialize Startup pitch deck either-or error clearer
+  const startupDeckFile = document.getElementById('pitchDeck');
+  const startupDeckLink = document.getElementById('pitchDeckLink');
+  const startupStatus = document.querySelector('#startupForm .form-status-container');
+  if (startupDeckFile && startupDeckLink && startupStatus) {
+    const clearDeckError = () => {
+      if (startupStatus.textContent.includes('pitch deck')) {
+        startupStatus.className = 'form-status-container';
+        startupStatus.textContent = '';
+      }
+    };
+    startupDeckFile.addEventListener('change', clearDeckError);
+    startupDeckLink.addEventListener('input', clearDeckError);
+  }
+
   forms.forEach(form => {
     const statusContainer = form.querySelector('.form-status-container');
 
+    // Automatically sync endpoint if user configured FORMS_ENDPOINT and form action is placeholder
+    const currentAction = form.getAttribute('action') || '';
+    if (FORMS_ENDPOINT && !FORMS_ENDPOINT.includes('placeholder') && currentAction.includes('placeholder')) {
+      form.setAttribute('action', FORMS_ENDPOINT);
+    }
+
     form.addEventListener('submit', (e) => {
-      // Honeypot check: if honeypot is filled, silent discard (bot mitigation)
+      // 1. Honeypot check: if honeypot is filled, silent discard (bot mitigation)
       const honeypot = form.querySelector('input[name="_gotcha"]');
       if (honeypot && honeypot.value.trim() !== '') {
         e.preventDefault();
@@ -230,7 +277,25 @@ function initFormFeedback() {
         return;
       }
 
-      // Check native HTML5 validation
+      // 2. Startup Form Pitch Deck requirement: Either PDF file OR Deck Link must be present
+      if (form.id === 'startupForm') {
+        const fileInput = form.querySelector('#pitchDeck');
+        const linkInput = form.querySelector('#pitchDeckLink');
+        const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+        const hasLink = linkInput && linkInput.value.trim().length > 0;
+
+        if (!hasFile && !hasLink) {
+          e.preventDefault();
+          if (statusContainer) {
+            statusContainer.className = 'form-status-container error visible';
+            statusContainer.textContent = 'Please provide your pitch deck by either uploading a PDF file or providing a sharing link.';
+          }
+          if (linkInput) linkInput.focus();
+          return;
+        }
+      }
+
+      // 3. Check native HTML5 validation
       if (!form.checkValidity()) {
         if (statusContainer) {
           statusContainer.className = 'form-status-container error visible';
@@ -239,36 +304,105 @@ function initFormFeedback() {
         return;
       }
 
-      const action = form.getAttribute('action') || '';
-      // When pointing to placeholder Formspree endpoint in preview/development
-      if (action.includes('placeholder') || action.includes('formspree.io/f/placeholder')) {
+      // 4. Disable submit button while sending
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = 'Transmitting In Confidence...';
+      }
+
+      const activeEndpoint = (FORMS_ENDPOINT && !FORMS_ENDPOINT.includes('placeholder'))
+        ? FORMS_ENDPOINT
+        : form.getAttribute('action') || FORMS_ENDPOINT;
+
+      // 5. Handle submission (Simulation vs Live Endpoint)
+      if (activeEndpoint.includes('placeholder')) {
         e.preventDefault();
-
-        const submitBtn = form.querySelector('button[type="submit"]');
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.innerHTML = 'Submitting In Confidence...';
-        }
-
         setTimeout(() => {
-          const wrapper = form.closest('.form-wrapper') || form;
-          wrapper.innerHTML = `
-            <div style="text-align: center; padding: 3rem 1.5rem;">
-              <div style="width: 64px; height: 64px; border-radius: 50%; background: #0b1d33; color: #b8956a; border: 2px solid #b8956a; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2rem;">✓</div>
-              <h3 style="font-size: 1.85rem; color: #0b1d33; font-weight: 700; margin-bottom: 0.75rem;">Submission Received In Confidence</h3>
-              <p style="color: #536477; font-size: 1.05rem; max-width: 580px; margin: 0 auto 1.5rem; line-height: 1.6;">
-                Thank you for reaching out to Manthan Capital PTE. Our investment committee has received your inquiry and will review it in strict adherence to our Singapore PDPA governance standards.
-              </p>
-              <p style="font-size: 0.88rem; color: #b8956a; font-weight: 600; margin-bottom: 2rem;">
-                Estimated response window: Within 2 to 3 Singapore business days.
-              </p>
-              <a href="index.html" class="btn btn-navy-filled">Return to Homepage</a>
-            </div>
-          `;
-        }, 800);
+          renderSubmissionSuccess(form);
+        }, 700);
+      } else {
+        e.preventDefault();
+        const formData = new FormData(form);
+        fetch(activeEndpoint, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'Accept': 'application/json'
+          }
+        })
+        .then(response => {
+          if (response.ok) {
+            renderSubmissionSuccess(form);
+          } else {
+            return response.json().then(data => {
+              throw new Error((data && data.error) ? data.error : 'Submission failed');
+            });
+          }
+        })
+        .catch(err => {
+          console.error('Submission transmission error:', err);
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+          }
+          if (statusContainer) {
+            statusContainer.className = 'form-status-container error visible';
+            statusContainer.textContent = 'Secure transmission could not be completed. Please try again or email us directly at ventures@manthancapital.com';
+          }
+        });
       }
     });
   });
+}
+
+/**
+ * Institutional Form Success Feedback Renderer
+ */
+function renderSubmissionSuccess(form) {
+  const wrapper = form.closest('.form-wrapper') || form;
+  const isStartup = form.id === 'startupForm';
+  const isPersonal = form.id === 'personalForm' || form.querySelector('#accreditedInvestor');
+
+  let title = 'Submission Received In Confidence';
+  let message = 'Thank you for reaching out to Manthan Capital PTE. Our investment committee has received your inquiry and will review it in strict adherence to our Singapore PDPA governance standards.';
+  let responseWindow = 'Estimated response window: Within 2 to 3 Singapore business days.';
+
+  if (isStartup) {
+    title = 'Venture Pitch Transmitted In Confidence';
+    message = 'Your startup pitch materials and company details have been securely received by our Singapore investment committee. Our team reviews all submissions under bilateral confidentiality and Singapore PDPA governance.';
+    responseWindow = 'Estimated committee screening window: 3 to 5 Singapore business days.';
+  } else if (isPersonal) {
+    title = 'Private Consultation Request Received';
+    message = 'Your bespoke personal funding inquiry has been routed directly to a Senior Partner. No credit checks have been initiated, and all disclosures remain strictly confidential.';
+    responseWindow = 'Estimated private consultation callback: Within 24 to 48 hours.';
+  } else {
+    const deptEmailInput = form.querySelector('#departmentRoutingEmail');
+    const dest = deptEmailInput ? deptEmailInput.value : 'ventures@manthancapital.com';
+    title = 'Message Transmitted In Confidence';
+    message = `Thank you for contacting Manthan Capital PTE. Your communication has been routed securely to the relevant department (${dest}).`;
+    responseWindow = 'Estimated response window: Within 1 to 2 Singapore business days.';
+  }
+
+  wrapper.innerHTML = `
+    <div style="text-align: center; padding: 3.5rem 1.5rem; background: var(--color-surface-alt, #ffffff); border-radius: var(--radius-sm, 4px); border: 1px solid var(--color-border, #e2e8f0);">
+      <div style="width: 64px; height: 64px; border-radius: 50%; background: #0b1d33; color: #b8956a; border: 2px solid #b8956a; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2rem;">✓</div>
+      <h3 style="font-size: 1.85rem; color: #0b1d33; font-weight: 700; margin-bottom: 0.75rem;">${title}</h3>
+      <p style="color: #536477; font-size: 1.05rem; max-width: 580px; margin: 0 auto 1.5rem; line-height: 1.6;">
+        ${message}
+      </p>
+      <div style="margin-bottom: 2rem;">
+        <span style="font-size: 0.9rem; color: #7a5c2d; font-weight: 600; background: #fafafa; padding: 0.6rem 1rem; border-radius: 4px; border: 1px solid #ebd9bf; display: inline-block;">
+          ${responseWindow}
+        </span>
+      </div>
+      <div>
+        <a href="index.html" class="btn btn-navy-filled">Return to Homepage</a>
+      </div>
+    </div>
+  `;
+  wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 /**
