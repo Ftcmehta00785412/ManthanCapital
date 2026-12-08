@@ -5,18 +5,37 @@
 
 /**
  * ============================================================================
- * CENTRALIZED FORM ENDPOINT CONFIGURATION (100% Free Services)
+ * CENTRALIZED FORM ENDPOINT & DEPARTMENT ROUTING CONFIGURATION (100% Free)
  * ============================================================================
  * Free tier setup instructions:
- * 1. Formspree (Free tier: 50 submissions/month, zero credit card required):
- *    - Sign up at https://formspree.io and create a free form.
- *    - Replace 'https://formspree.io/f/placeholder' below with your live Formspree endpoint URL
- *      (e.g., 'https://formspree.io/f/mqkvnzyz').
- * 2. Alternatively, use a Google Apps Script web app endpoint (100% free, unlimited submissions).
- * 3. While set to 'placeholder', all forms operate in client-side simulation mode
- *    with instant validation, button state handling, and professional feedback.
+ * 1. Default Formspree endpoint (or global fallback):
+ *    - Create a free form at https://formspree.io and paste its URL below.
+ * 2. File Uploads Support:
+ *    - Formspree Free Tier DOES NOT support file uploads.
+ *    - Leave SUPPORTS_FILE_UPLOADS = false. The pitch deck link is the primary
+ *      required input, and the PDF file upload box remains hidden.
+ *    - If using a service that accepts file uploads, set SUPPORTS_FILE_UPLOADS = true.
+ * 3. Department Routing (Choose Option A or Option B):
+ *    - Option A: Use separate Formspree forms per department in DEPARTMENT_ENDPOINTS.
+ *    - Option B: Use one single Google Apps Script web app in APPS_SCRIPT_ROUTING_ENDPOINT
+ *      which automatically reads the 'department' and 'department_email' fields.
+ * 4. While endpoints contain 'placeholder', all forms run in secure simulation mode.
  */
 const FORMS_ENDPOINT = 'https://formspree.io/f/placeholder';
+
+// Set to true only if your endpoint supports multipart/form-data file uploads
+const SUPPORTS_FILE_UPLOADS = false;
+
+// Option A: Department-specific free Formspree endpoints
+const DEPARTMENT_ENDPOINTS = {
+  ventures: 'https://formspree.io/f/placeholder_ventures', // ventures@manthancapital.com
+  private:  'https://formspree.io/f/placeholder_private',  // private@manthancapital.com
+  partners: 'https://formspree.io/f/placeholder_partners', // partners@manthancapital.com
+  privacy:  'https://formspree.io/f/placeholder_privacy'   // privacy@manthancapital.com
+};
+
+// Option B: Single Google Apps Script routing endpoint (reads 'department' field)
+const APPS_SCRIPT_ROUTING_ENDPOINT = ''; // e.g., 'https://script.google.com/macros/s/.../exec'
 
 document.addEventListener('DOMContentLoaded', () => {
   initStickyHeader();
@@ -90,12 +109,14 @@ function initMobileNavigation() {
  * 3. Highlight Current Page in Identical Shared Navbar
  */
 function initActiveNavHighlight() {
-  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
-  const navLinks = document.querySelectorAll('.nav-link');
+  const rawPath = window.location.pathname.split('/').pop() || 'index';
+  const cleanPath = rawPath.replace(/\.html$/, '');
+  const navLinks = document.querySelectorAll('.nav-link, .btn-nav-contact');
 
   navLinks.forEach(link => {
-    const href = link.getAttribute('href');
-    if (href === currentPath || (currentPath === '' && href === 'index.html')) {
+    const href = link.getAttribute('href') || '';
+    const linkPath = href.split('/').pop().replace(/\.html$/, '');
+    if (linkPath === cleanPath || (cleanPath === '' && (linkPath === 'index' || href === 'index.html'))) {
       link.classList.add('active');
     } else {
       link.classList.remove('active');
@@ -233,40 +254,50 @@ function initFileUploadValidation() {
 function initFormFeedback() {
   const forms = document.querySelectorAll('form[data-institutional-form]');
 
+  // Initialize PDF upload container visibility based on SUPPORTS_FILE_UPLOADS
+  const pdfUploadBox = document.getElementById('pdfUploadContainer');
+  const deckLinkInput = document.getElementById('pitchDeckLink');
+  if (pdfUploadBox && deckLinkInput) {
+    if (SUPPORTS_FILE_UPLOADS) {
+      pdfUploadBox.style.display = 'block';
+      deckLinkInput.removeAttribute('required');
+    } else {
+      pdfUploadBox.style.display = 'none';
+      deckLinkInput.setAttribute('required', 'required');
+    }
+  }
+
   // Initialize Department routing on Contact form
   const deptSelect = document.getElementById('contactDepartment');
   const deptEmailInput = document.getElementById('departmentRoutingEmail');
   if (deptSelect && deptEmailInput) {
-    deptSelect.addEventListener('change', () => {
+    const updateDeptRouting = () => {
       const selectedOption = deptSelect.options[deptSelect.selectedIndex];
-      const targetEmail = selectedOption.getAttribute('data-email') || 'ventures@manthancapital.com';
-      deptEmailInput.value = targetEmail;
-    });
+      if (selectedOption) {
+        const targetEmail = selectedOption.getAttribute('data-email') || 'ventures@manthancapital.com';
+        deptEmailInput.value = targetEmail;
+      }
+    };
+    deptSelect.addEventListener('change', updateDeptRouting);
+    updateDeptRouting();
   }
 
-  // Initialize Startup pitch deck either-or error clearer
+  // Initialize Startup pitch deck input clearer
   const startupDeckFile = document.getElementById('pitchDeck');
-  const startupDeckLink = document.getElementById('pitchDeckLink');
   const startupStatus = document.querySelector('#startupForm .form-status-container');
-  if (startupDeckFile && startupDeckLink && startupStatus) {
+  if (startupStatus) {
     const clearDeckError = () => {
       if (startupStatus.textContent.includes('pitch deck')) {
         startupStatus.className = 'form-status-container';
         startupStatus.textContent = '';
       }
     };
-    startupDeckFile.addEventListener('change', clearDeckError);
-    startupDeckLink.addEventListener('input', clearDeckError);
+    if (startupDeckFile) startupDeckFile.addEventListener('change', clearDeckError);
+    if (deckLinkInput) deckLinkInput.addEventListener('input', clearDeckError);
   }
 
   forms.forEach(form => {
     const statusContainer = form.querySelector('.form-status-container');
-
-    // Automatically sync endpoint if user configured FORMS_ENDPOINT and form action is placeholder
-    const currentAction = form.getAttribute('action') || '';
-    if (FORMS_ENDPOINT && !FORMS_ENDPOINT.includes('placeholder') && currentAction.includes('placeholder')) {
-      form.setAttribute('action', FORMS_ENDPOINT);
-    }
 
     form.addEventListener('submit', (e) => {
       // 1. Honeypot check: if honeypot is filled, silent discard (bot mitigation)
@@ -277,21 +308,33 @@ function initFormFeedback() {
         return;
       }
 
-      // 2. Startup Form Pitch Deck requirement: Either PDF file OR Deck Link must be present
+      // 2. Startup Form Pitch Deck requirement
       if (form.id === 'startupForm') {
         const fileInput = form.querySelector('#pitchDeck');
         const linkInput = form.querySelector('#pitchDeckLink');
         const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
         const hasLink = linkInput && linkInput.value.trim().length > 0;
 
-        if (!hasFile && !hasLink) {
-          e.preventDefault();
-          if (statusContainer) {
-            statusContainer.className = 'form-status-container error visible';
-            statusContainer.textContent = 'Please provide your pitch deck by either uploading a PDF file or providing a sharing link.';
+        if (SUPPORTS_FILE_UPLOADS) {
+          if (!hasFile && !hasLink) {
+            e.preventDefault();
+            if (statusContainer) {
+              statusContainer.className = 'form-status-container error visible';
+              statusContainer.textContent = 'Please provide your pitch deck by entering a deck link or uploading a PDF file.';
+            }
+            if (linkInput) linkInput.focus();
+            return;
           }
-          if (linkInput) linkInput.focus();
-          return;
+        } else {
+          if (!hasLink) {
+            e.preventDefault();
+            if (statusContainer) {
+              statusContainer.className = 'form-status-container error visible';
+              statusContainer.textContent = 'Please enter a valid viewing link for your pitch deck.';
+            }
+            if (linkInput) linkInput.focus();
+            return;
+          }
         }
       }
 
@@ -304,7 +347,33 @@ function initFormFeedback() {
         return;
       }
 
-      // 4. Disable submit button while sending
+      // 4. Resolve Target Endpoint (with department routing support)
+      let activeEndpoint = FORMS_ENDPOINT;
+
+      if (form.id === 'contactForm') {
+        if (APPS_SCRIPT_ROUTING_ENDPOINT && APPS_SCRIPT_ROUTING_ENDPOINT.trim() !== '') {
+          activeEndpoint = APPS_SCRIPT_ROUTING_ENDPOINT;
+        } else {
+          const deptSelectEl = form.querySelector('#contactDepartment');
+          const selectedOption = deptSelectEl ? deptSelectEl.options[deptSelectEl.selectedIndex] : null;
+          const deptKey = selectedOption ? (selectedOption.getAttribute('data-dept') || '') : '';
+
+          if (deptKey && DEPARTMENT_ENDPOINTS[deptKey] && !DEPARTMENT_ENDPOINTS[deptKey].includes('placeholder')) {
+            activeEndpoint = DEPARTMENT_ENDPOINTS[deptKey];
+          } else {
+            activeEndpoint = FORMS_ENDPOINT;
+          }
+        }
+      } else {
+        const customAction = form.getAttribute('action') || '';
+        if (FORMS_ENDPOINT && !FORMS_ENDPOINT.includes('placeholder')) {
+          activeEndpoint = FORMS_ENDPOINT;
+        } else if (customAction && !customAction.includes('placeholder')) {
+          activeEndpoint = customAction;
+        }
+      }
+
+      // 5. Disable submit button while sending
       const submitBtn = form.querySelector('button[type="submit"]');
       const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
       if (submitBtn) {
@@ -312,11 +381,7 @@ function initFormFeedback() {
         submitBtn.innerHTML = 'Transmitting In Confidence...';
       }
 
-      const activeEndpoint = (FORMS_ENDPOINT && !FORMS_ENDPOINT.includes('placeholder'))
-        ? FORMS_ENDPOINT
-        : form.getAttribute('action') || FORMS_ENDPOINT;
-
-      // 5. Handle submission (Simulation vs Live Endpoint)
+      // 6. Handle submission (Simulation vs Live Endpoint)
       if (activeEndpoint.includes('placeholder')) {
         e.preventDefault();
         setTimeout(() => {

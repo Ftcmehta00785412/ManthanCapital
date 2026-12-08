@@ -8,8 +8,8 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Serve static assets directly from root directory
-app.use(express.static(__dirname));
+// Serve static assets with clean URL support (resolves /startups to startups.html)
+app.use(express.static(__dirname, { extensions: ['html'] }));
 
 // Fallback to index.html for root route
 app.get('/', (req, res) => {
