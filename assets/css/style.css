@@ -93,7 +93,7 @@ button, input, select, textarea {
   top: -100px;
   left: 1.5rem;
   background: var(--color-gold);
-  color: #ffffff;
+  color: var(--color-navy);
   padding: 0.75rem 1.25rem;
   font-weight: 600;
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
@@ -268,17 +268,32 @@ textarea:focus:not(:focus-visible),
   text-align: center;
 }
 
+/* White on gold (#b8956a) only reaches ~2.8:1, so gold surfaces carry the
+   dark navy text instead (6.10:1). The gold, padding and sizing are unchanged. */
 .btn-gold {
   background-color: var(--color-gold);
-  color: #ffffff;
+  color: var(--color-navy);
   box-shadow: var(--shadow-sm);
 }
 
 .btn-gold:hover {
   background-color: var(--color-gold-hover);
-  color: #ffffff;
+  color: var(--color-navy);
   box-shadow: var(--shadow-gold);
   transform: translateY(-1px);
+}
+
+/* Disabled state: the gold fill is kept exactly as-is and only the text colour
+   applies, so the label still clears 6.10:1. A darker gold hairline, the
+   dropped shadow and the suppressed lift make the button read as inert. */
+.btn-gold:disabled,
+.btn-gold:disabled:hover {
+  background-color: var(--color-gold);
+  color: var(--color-navy);
+  border-color: var(--color-gold-dark);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
 }
 
 .btn-outline-white {
@@ -392,7 +407,7 @@ textarea:focus:not(:focus-visible),
 
 .btn-nav-contact:hover {
   background-color: var(--color-gold);
-  color: #ffffff !important;
+  color: var(--color-navy) !important;
 }
 
 /* Mobile Toggle */
@@ -872,7 +887,7 @@ textarea:focus:not(:focus-visible),
 
 .process-step:hover .step-num-badge {
   background-color: var(--color-gold);
-  color: #ffffff;
+  color: var(--color-navy);
 }
 
 .step-title {
