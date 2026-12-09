@@ -6,6 +6,13 @@ This folder holds the optional looping background video for the HOME page hero
 (index.html only). Nothing here is required: if these files are absent the
 hero simply keeps its original navy gradient background.
 
+CURRENTLY EMPTY
+---------------
+The two media files are NOT included in the repository. Drop them in here with
+exactly the filenames listed below and the hero will pick them up with no code
+changes. Until then the hero renders its original navy gradient, which is the
+designed fallback.
+
 --------------------------------------------------------------------------------
 REQUIRED FILES
 --------------------------------------------------------------------------------
