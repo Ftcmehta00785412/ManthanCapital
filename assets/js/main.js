@@ -398,6 +398,50 @@ function initFormFeedback() {
     if (deckLinkInput) deckLinkInput.addEventListener('input', clearDeckError);
   }
 
+  // Initialize URL auto-prefixing on Startup form fields (Company Website, LinkedIn, Pitch Deck Link)
+  const normalizeStartupUrlFields = (container) => {
+    const targetForm = container || document.getElementById('startupForm');
+    if (!targetForm) return;
+    const urlSelectors = ['#website', '#founderLinkedIn', '#pitchDeckLink'];
+    urlSelectors.forEach(selector => {
+      const input = targetForm.querySelector(selector);
+      if (input && input.value) {
+        const trimmed = input.value.trim();
+        if (trimmed && !/^https?:\/\//i.test(trimmed)) {
+          input.value = 'https://' + trimmed;
+        }
+      }
+    });
+  };
+
+  const startupFormElForUrls = document.getElementById('startupForm');
+  if (startupFormElForUrls) {
+    ['#website', '#founderLinkedIn', '#pitchDeckLink'].forEach(selector => {
+      const input = startupFormElForUrls.querySelector(selector);
+      if (input) {
+        input.addEventListener('blur', () => {
+          if (input.value) {
+            const trimmed = input.value.trim();
+            if (trimmed && !/^https?:\/\//i.test(trimmed)) {
+              input.value = 'https://' + trimmed;
+            }
+          }
+        });
+      }
+    });
+
+    // Capture-phase listeners to normalize URLs before browser constraint validation triggers
+    const startupSubmitBtn = startupFormElForUrls.querySelector('#startupSubmitBtn, button[type="submit"]');
+    if (startupSubmitBtn) {
+      startupSubmitBtn.addEventListener('click', () => normalizeStartupUrlFields(startupFormElForUrls), true);
+    }
+    startupFormElForUrls.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        normalizeStartupUrlFields(startupFormElForUrls);
+      }
+    }, true);
+  }
+
   forms.forEach(form => {
     const statusContainer = form.querySelector('.form-status-container');
 
@@ -412,6 +456,9 @@ function initFormFeedback() {
 
       // 2. Startup Form Dedicated Submission Handler (Google Sheets via Apps Script Web App)
       if (form.id === 'startupForm') {
+        // Automatically ensure URL fields have https:// prefix right before evaluation
+        normalizeStartupUrlFields(form);
+
         const fileInput = form.querySelector('#pitchDeck');
         const linkInput = form.querySelector('#pitchDeckLink');
         const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
