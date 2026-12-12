@@ -54,10 +54,10 @@ const FORMS_ENDPOINT = {
 
 // Option A: Department-specific free Formspree endpoints
 const DEPARTMENT_ENDPOINTS = {
-  ventures: { url: 'https://formspree.io/f/placeholder_ventures', email: 'ventures@manthancapital.com', supportsFileUploads: false },
-  private:  { url: 'https://formspree.io/f/placeholder_private',  email: 'private@manthancapital.com',  supportsFileUploads: false },
-  partners: { url: 'https://formspree.io/f/placeholder_partners', email: 'partners@manthancapital.com', supportsFileUploads: false },
-  privacy:  { url: 'https://formspree.io/f/placeholder_privacy',  email: 'privacy@manthancapital.com',  supportsFileUploads: false }
+  ventures: { url: 'https://formspree.io/f/placeholder_ventures', email: 'ventures@manthanworld.com', supportsFileUploads: false },
+  private:  { url: 'https://formspree.io/f/placeholder_private',  email: 'private@manthanworld.com',  supportsFileUploads: false },
+  partners: { url: 'https://formspree.io/f/placeholder_partners', email: 'partners@manthanworld.com', supportsFileUploads: false },
+  privacy:  { url: 'https://formspree.io/f/placeholder_privacy',  email: 'privacy@manthanworld.com',  supportsFileUploads: false }
 };
 
 // Option B: Single Google Apps Script routing endpoint (reads 'department' field)
@@ -450,7 +450,7 @@ function initFormFeedback() {
     const updateDeptRouting = () => {
       const selectedOption = deptSelect.options[deptSelect.selectedIndex];
       if (selectedOption) {
-        const targetEmail = selectedOption.getAttribute('data-email') || 'ventures@manthancapital.com';
+        const targetEmail = selectedOption.getAttribute('data-email') || 'ventures@manthanworld.com';
         deptEmailInput.value = targetEmail;
       }
     };
@@ -698,7 +698,7 @@ function initFormFeedback() {
         }
         if (statusContainer) {
           statusContainer.className = 'form-status-container error visible';
-          statusContainer.textContent = 'Submission error: Secure transmission could not be completed. Please try again or email us directly at ventures@manthancapital.com';
+          statusContainer.textContent = 'Submission error: Secure transmission could not be completed. Please try again or email us directly at ventures@manthanworld.com';
           statusContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       }
@@ -728,7 +728,7 @@ function renderSubmissionSuccess(form) {
     responseWindow = 'Estimated private consultation callback: Within 24 to 48 hours.';
   } else {
     const deptEmailInput = form.querySelector('#departmentRoutingEmail');
-    const dest = deptEmailInput ? deptEmailInput.value : 'ventures@manthancapital.com';
+    const dest = deptEmailInput ? deptEmailInput.value : 'ventures@manthanworld.com';
     title = 'Message Transmitted In Confidence';
     message = `Thank you for contacting Manthan Capital PTE. Your communication has been routed securely to the relevant department (${dest}).`;
     responseWindow = 'Estimated response window: Within 1 to 2 Singapore business days.';
