@@ -268,6 +268,7 @@
 
           <!-- Native HTML5 Validated Form with Honeypot -->
           <form action="https://formspree.io/f/placeholder" method="POST" enctype="multipart/form-data" data-institutional-form id="startupForm">
+            <input type="hidden" name="Enquiry Type" value="Startup Venture Funding">
             <!-- Honeypot anti-spam field -->
             <div class="honeypot-field" aria-hidden="true">
               <label for="startup_gotcha">Please leave this field empty</label>
@@ -430,23 +431,23 @@
               </div>
 
               <!-- Pitch Deck Link (Main Submission Option) -->
-              <div class="form-group form-group-full">
+              <div class="form-group form-group-full" style="display: none;">
                 <label for="pitchDeckLink" class="form-label">
                   Pitch Deck Link (Google Drive, DocSend, Dropbox, Notion, etc.) <span class="required-asterisk">*</span>
                 </label>
-                <input type="url" id="pitchDeckLink" name="pitchDeckLink" required class="form-control" placeholder="https://docsend.com/view/... or https://drive.google.com/..." pattern="https?://.*" title="Must start with http:// or https://">
+                <input type="url" id="pitchDeckLink" name="pitchDeckLink" class="form-control" placeholder="https://docsend.com/view/... or https://drive.google.com/..." pattern="https?://.*" title="Must start with http:// or https://">
                 <span style="font-size: 0.82rem; color: #64748b; display: block; margin-top: 0.35rem;">
                   Primary submission format for institutional review. Please ensure public or unlisted viewing permissions are enabled.
                 </span>
               </div>
 
               <!-- PDF File Upload (Hidden by default unless file uploads are enabled in FORMS_ENDPOINT) -->
-              <div class="form-group form-group-full" id="pdfUploadContainer" style="display: none; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 1.25rem;">
+              <div class="form-group form-group-full" id="pdfUploadContainer" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 1.25rem;">
                 <label for="pitchDeck" class="form-label" style="font-size: 0.88rem; font-weight: 700; color: var(--color-navy);">
                   Alternative: Direct PDF Deck Upload (Max 10MB)
                 </label>
                 <div class="file-upload-box">
-                  <input type="file" id="pitchDeck" name="pitchDeck" accept=".pdf,application/pdf" data-max-size="10" class="file-upload-input">
+                  <input type="file" id="pitchDeck" name="pitchDeck" accept=".pdf,application/pdf" data-max-size="10" required class="file-upload-input">
                   <svg class="file-upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
                   </svg>
