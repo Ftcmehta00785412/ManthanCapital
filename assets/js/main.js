@@ -4,7 +4,7 @@
  */
 
 // ⬇️ PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE (ends in /exec)
-const SHEET_ENDPOINT_URL = 'https://script.google.com/a/macros/manthanworld.com/s/AKfycbxJ6jUcAaxyVH32EmpVGnmqpdUsD_bKYrl5fBX_Y7ezmO8TqUC1eKSRlAfr5gkEaBdRcQ/exec';
+const SHEET_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbxMAwpw4s02yUxUV4TMp4jGl9wIoo5irn2IBL7gE25VjPfwNjSUIsmoMCTPHVKL5flUMw/exec';
 
 /**
  * ============================================================================
