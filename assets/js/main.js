@@ -10,17 +10,7 @@ const SHEET_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbx09BMAnMJ9v
  * Free/personal email providers blocked on Startup & Personal Funding forms
  * (General Contact form intentionally allows personal email addresses).
  */
-const BLOCKED_EMAIL_DOMAINS = [
-  'gmail.com',
-  'yahoo.com',
-  'hotmail.com',
-  'outlook.com',
-  'aol.com',
-  'icloud.com',
-  'protonmail.com',
-  'mail.com',
-  'yandex.com'
-];
+const FREE = 'gmail.com yahoo.com hotmail.com outlook.com aol.com icloud.com protonmail.com mail.com yandex.com'.split(' ');
 
 /**
  * ============================================================================
@@ -619,11 +609,10 @@ function initFormFeedback() {
         const emailInput = form.id === 'startupForm'
           ? form.querySelector('#workEmail, input[name="workEmail"]')
           : form.querySelector('#email, input[name="email"]');
-        const emailValue = emailInput ? emailInput.value.trim() : '';
-        const atIndex = emailValue.lastIndexOf('@');
-        const emailDomain = atIndex !== -1 ? emailValue.slice(atIndex + 1).toLowerCase() : '';
+        const emailValue = emailInput ? emailInput.value : '';
+        const domain = (emailValue.split('@')[1] || '').trim().toLowerCase();
 
-        if (emailDomain && BLOCKED_EMAIL_DOMAINS.includes(emailDomain)) {
+        if (FREE.includes(domain)) {
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalBtnHTML;
@@ -631,7 +620,6 @@ function initFormFeedback() {
           if (statusContainer) {
             statusContainer.className = 'form-status-container error visible';
             statusContainer.textContent = 'Please use a valid corporate or professional email address. Free email providers are not accepted.';
-            statusContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
           if (emailInput) emailInput.focus();
           return;
