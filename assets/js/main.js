@@ -3,6 +3,9 @@
  * Lightweight, vanilla JavaScript for navigation, accordions, and form validation.
  */
 
+// ⬇️ PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE (ends in /exec)
+const SHEET_ENDPOINT_URL = 'https://script.google.com/a/macros/manthanworld.com/s/AKfycbxJ6jUcAaxyVH32EmpVGnmqpdUsD_bKYrl5fBX_Y7ezmO8TqUC1eKSRlAfr5gkEaBdRcQ/exec';
+
 /**
  * ============================================================================
  * HERO BACKGROUND VIDEO (Homepage only)
@@ -407,7 +410,7 @@ function initFormFeedback() {
         return;
       }
 
-      // 2. Startup Form Pitch Deck requirement
+      // 2. Startup Form Dedicated Submission Handler (Google Sheets via Apps Script Web App)
       if (form.id === 'startupForm') {
         const fileInput = form.querySelector('#pitchDeck');
         const linkInput = form.querySelector('#pitchDeckLink');
@@ -435,6 +438,65 @@ function initFormFeedback() {
             return;
           }
         }
+
+        // Check native HTML5 validation
+        if (!form.checkValidity()) {
+          if (statusContainer) {
+            statusContainer.className = 'form-status-container error visible';
+            statusContainer.textContent = 'Please complete all required fields correctly before submitting.';
+          }
+          return;
+        }
+
+        e.preventDefault();
+
+        // Disable submit button immediately & indicate progress
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = 'Submitting In Confidence...';
+        }
+
+        // Preview simulation fallback if placeholder has not been replaced yet
+        if (!SHEET_ENDPOINT_URL || SHEET_ENDPOINT_URL.includes('REPLACE_ME')) {
+          console.info('SHEET_ENDPOINT_URL has placeholder "REPLACE_ME". Simulating submission for preview...');
+          setTimeout(() => {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalBtnHTML;
+            }
+            renderSubmissionSuccess(form);
+          }, 800);
+          return;
+        }
+
+        // Direct fetch to Google Apps Script Web App
+        fetch(SHEET_ENDPOINT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: new FormData(form)
+        })
+        .then(() => {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+          }
+          renderSubmissionSuccess(form);
+        })
+        .catch(err => {
+          console.error('Submission transmission error:', err);
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+          }
+          if (statusContainer) {
+            statusContainer.className = 'form-status-container error visible';
+            statusContainer.textContent = 'Submission error: Secure transmission could not be completed. Please try again or email us directly at ventures@manthancapital.com';
+          }
+        });
+
+        return;
       }
 
       // 3. Check native HTML5 validation
@@ -472,21 +534,32 @@ function initFormFeedback() {
         if (endpoint.departmentEmail) {
           formData.set('department_email', endpoint.departmentEmail);
         }
-        fetch(activeEndpoint, {
+        const isGoogleScript = activeEndpoint.includes('script.google.com');
+        const fetchOptions = {
           method: 'POST',
-          body: formData,
-          headers: {
-            'Accept': 'application/json'
-          }
-        })
+          body: formData
+        };
+        if (!isGoogleScript) {
+          fetchOptions.headers = { 'Accept': 'application/json' };
+        }
+
+        fetch(activeEndpoint, fetchOptions)
         .then(response => {
-          if (response.ok) {
-            renderSubmissionSuccess(form);
+          if (response.ok || response.type === 'opaque') {
+            return response.json().catch(() => ({ status: 'success' }));
           } else {
             return response.json().then(data => {
-              throw new Error((data && data.error) ? data.error : 'Submission failed');
+              throw new Error((data && (data.error || data.message)) ? (data.error || data.message) : 'Submission failed with status ' + response.status);
+            }).catch(err => {
+              throw new Error(err.message || 'Submission failed with status ' + response.status);
             });
           }
+        })
+        .then(data => {
+          if (data && data.status === 'error') {
+            throw new Error(data.message || 'Submission failed');
+          }
+          renderSubmissionSuccess(form);
         })
         .catch(err => {
           console.error('Submission transmission error:', err);
@@ -496,7 +569,7 @@ function initFormFeedback() {
           }
           if (statusContainer) {
             statusContainer.className = 'form-status-container error visible';
-            statusContainer.textContent = 'Secure transmission could not be completed. Please try again or email us directly at ventures@manthancapital.com';
+            statusContainer.textContent = 'Submission error: ' + (err.message || 'Secure transmission could not be completed. Please try again or email us directly at ventures@manthancapital.com');
           }
         });
       }
