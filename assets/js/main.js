@@ -7,6 +7,22 @@
 const SHEET_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbx09BMAnMJ9vstZftOQzCWx6KW0Qz7g2lp5_r2vznvSiL8qIUUDqY4RLCLv2zSO-yXRYQ/exec';
 
 /**
+ * Free/personal email providers blocked on Startup & Personal Funding forms
+ * (General Contact form intentionally allows personal email addresses).
+ */
+const BLOCKED_EMAIL_DOMAINS = [
+  'gmail.com',
+  'yahoo.com',
+  'hotmail.com',
+  'outlook.com',
+  'aol.com',
+  'icloud.com',
+  'protonmail.com',
+  'mail.com',
+  'yandex.com'
+];
+
+/**
  * ============================================================================
  * HERO BACKGROUND VIDEO (Homepage only)
  * ============================================================================
@@ -466,6 +482,25 @@ function initFormFeedback() {
     if (deckLinkInput) deckLinkInput.addEventListener('input', clearDeckError);
   }
 
+  // Clear blocked-email error when the user edits work/professional email inputs
+  [
+    { formSelector: '#startupForm', inputSelector: '#workEmail' },
+    { formSelector: '#personalForm', inputSelector: '#email' }
+  ].forEach(({ formSelector, inputSelector }) => {
+    const targetForm = document.querySelector(formSelector);
+    if (!targetForm) return;
+    const emailInput = targetForm.querySelector(inputSelector);
+    const formStatus = targetForm.querySelector('.form-status-container');
+    if (emailInput && formStatus) {
+      emailInput.addEventListener('input', () => {
+        if (formStatus.textContent.includes('Free email providers are not accepted')) {
+          formStatus.className = 'form-status-container';
+          formStatus.textContent = '';
+        }
+      });
+    }
+  });
+
   // Initialize URL auto-prefixing on Startup form fields (Company Website, LinkedIn, Pitch Deck Link)
   const normalizeStartupUrlFields = (container) => {
     const targetForm = container || document.getElementById('startupForm');
@@ -576,15 +611,40 @@ function initFormFeedback() {
         statusContainer.textContent = '';
       }
 
-      // 4. Resolve Target Endpoint
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+
+      // 4. Block free/personal email providers on Startup & Personal Funding forms (not contactForm)
+      if (form.id === 'startupForm' || form.id === 'personalForm') {
+        const emailInput = form.id === 'startupForm'
+          ? form.querySelector('#workEmail, input[name="workEmail"]')
+          : form.querySelector('#email, input[name="email"]');
+        const emailValue = emailInput ? emailInput.value.trim() : '';
+        const atIndex = emailValue.lastIndexOf('@');
+        const emailDomain = atIndex !== -1 ? emailValue.slice(atIndex + 1).toLowerCase() : '';
+
+        if (emailDomain && BLOCKED_EMAIL_DOMAINS.includes(emailDomain)) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+          }
+          if (statusContainer) {
+            statusContainer.className = 'form-status-container error visible';
+            statusContainer.textContent = 'Please use a valid corporate or professional email address. Free email providers are not accepted.';
+            statusContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+          if (emailInput) emailInput.focus();
+          return;
+        }
+      }
+
+      // 5. Resolve Target Endpoint
       const endpoint = resolveEndpoint(form);
       const targetUrl = (endpoint && endpoint.url && !endpoint.url.includes('placeholder'))
         ? endpoint.url
         : SHEET_ENDPOINT_URL;
 
-      // 5. Disable submit button immediately while preparing & sending
-      const submitBtn = form.querySelector('button[type="submit"]');
-      const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+      // 6. Disable submit button immediately while preparing & sending
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.innerHTML = form.id === 'startupForm'
@@ -601,7 +661,7 @@ function initFormFeedback() {
           formData.set('department_email', endpoint.departmentEmail);
         }
 
-        // 6. PDF Upload Workaround: Base64-encode #pitchDeck and remove raw file entry
+        // 7. PDF Upload Workaround: Base64-encode #pitchDeck and remove raw file entry
         const pitchDeckInput = form.querySelector('#pitchDeck');
         const selectedFile = pitchDeckInput && pitchDeckInput.files && pitchDeckInput.files.length > 0
           ? pitchDeckInput.files[0]
@@ -612,7 +672,7 @@ function initFormFeedback() {
           formData.delete(fileFieldName);
         }
 
-        // 7. Capture visitor IP via ipify JSONP (with timeout/error fallback) & read PDF if selected
+        // 8. Capture visitor IP via ipify JSONP (with timeout/error fallback) & read PDF if selected
         const [ipAddress, pdfBase64] = await Promise.all([
           getVisitorIpAddress(),
           selectedFile ? readFileAsBase64(selectedFile) : Promise.resolve(null)
@@ -625,7 +685,7 @@ function initFormFeedback() {
           formData.append('PDF_Name', selectedFile.name);
         }
 
-        // 8. POST to Google Apps Script Web App with mode: 'no-cors'
+        // 9. POST to Google Apps Script Web App with mode: 'no-cors'
         const response = await fetch(targetUrl, {
           method: 'POST',
           mode: 'no-cors',
