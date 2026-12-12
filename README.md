@@ -115,13 +115,13 @@ Ensure that all files (`index.html`, `startups.html`, `personal-funding.html`, `
 
 ## 🌐 Custom Domain & Free SSL Setup on Netlify
 
-To configure your official institutional domain (`https://www.manthancapital.com`):
+To configure your official institutional domain (`https://manthanworld.com`):
 
 ### Step 1: Add Custom Domain in Netlify
 1. Go to your site dashboard on Netlify.
 2. Click **Site configuration** → **Domain management**.
 3. Under **Custom domains**, click **Add a custom domain**.
-4. Enter your root domain name (`manthancapital.com`) and click **Verify**, then confirm **Yes, add domain**.
+4. Enter your root domain name (`manthanworld.com`) and click **Verify**, then confirm **Yes, add domain**.
 
 ### Step 2: Configure DNS Records at Your Registrar
 Log in to your DNS registrar (e.g., Cloudflare, Namecheap, GoDaddy, Singtel, or Google Domains) and configure the following DNS records:
@@ -134,7 +134,7 @@ Log in to your DNS registrar (e.g., Cloudflare, Namecheap, GoDaddy, Singtel, or 
 ### Step 3: Enable Free Automated SSL Certificate
 1. Under **Domain management** → **HTTPS**, wait a few minutes for your DNS records to propagate globally.
 2. Click **Verify DNS configuration**.
-3. Once verified, Netlify will automatically provision a **free Let's Encrypt SSL/TLS Certificate** covering both `manthancapital.com` and `www.manthancapital.com`.
+3. Once verified, Netlify will automatically provision a **free Let's Encrypt SSL/TLS Certificate** covering both `manthanworld.com` and `www.manthanworld.com`.
 4. Check **Force HTTPS** to ensure all traffic is securely redirected over TLS 1.3.
 
 ---
@@ -161,10 +161,10 @@ own Formspree form and paste the IDs in `DEPARTMENT_ENDPOINTS`:
 
 ```js
 const DEPARTMENT_ENDPOINTS = {
-  ventures: { url: 'https://formspree.io/f/xyzabcop', email: 'ventures@manthancapital.com', supportsFileUploads: false },
-  private:  { url: 'https://formspree.io/f/yourdefg', email: 'private@manthancapital.com',  supportsFileUploads: false },
-  partners: { url: 'https://formspree.io/f/yourhijk', email: 'partners@manthancapital.com', supportsFileUploads: false },
-  privacy:  { url: 'https://formspree.io/f/yourlmno', email: 'privacy@manthancapital.com',  supportsFileUploads: false }
+  ventures: { url: 'https://formspree.io/f/xyzabcop', email: 'ventures@manthanworld.com', supportsFileUploads: false },
+  private:  { url: 'https://formspree.io/f/yourdefg', email: 'private@manthanworld.com',  supportsFileUploads: false },
+  partners: { url: 'https://formspree.io/f/yourhijk', email: 'partners@manthanworld.com', supportsFileUploads: false },
+  privacy:  { url: 'https://formspree.io/f/yourlmno', email: 'privacy@manthanworld.com',  supportsFileUploads: false }
 };
 ```
 
