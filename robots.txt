@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /login
+Disallow: /change-password
+Disallow: /portal
+Disallow: /admin
 
-Sitemap: https://www.manthancapital.com/sitemap.xml
+Sitemap: https://manthanworld.com/sitemap.xml

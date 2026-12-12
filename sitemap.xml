@@ -1,33 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://www.manthancapital.com/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <loc>https://manthanworld.com/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
-    <loc>https://www.manthancapital.com/startups</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <loc>https://manthanworld.com/startups</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
-    <loc>https://www.manthancapital.com/personal-funding</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <loc>https://manthanworld.com/personal-funding</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
-    <loc>https://www.manthancapital.com/about</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://manthanworld.com/about</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
-    <loc>https://www.manthancapital.com/contact</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://manthanworld.com/contact</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
 </urlset>
