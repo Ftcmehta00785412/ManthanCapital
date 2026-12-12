@@ -4,7 +4,7 @@
  */
 
 // ⬇️ PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE (ends in /exec)
-const SHEET_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbx09BMAnMJ9vstZftOQzCWx6KW0Qz7g2lp5_r2vznvSiL8qIUUDqY4RLCLv2zSO-yXRYQ/exec';
+const SHEET_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbxJ6jUcAaxyVH32EmpVGnmqpdUsD_bKYrl5fBX_Y7ezmO8TqUC1eKSRlAfr5gkEaBdRcQ/exec';
 
 /**
  * ============================================================================
@@ -42,8 +42,8 @@ const HERO_VIDEO = {
  *    - While endpoints contain 'placeholder', all forms run in secure simulation mode.
  */
 const FORMS_ENDPOINT = {
-  url: 'https://formspree.io/f/placeholder',
-  supportsFileUploads: false
+  url: SHEET_ENDPOINT_URL,
+  supportsFileUploads: true
 };
 
 // Option A: Department-specific free Formspree endpoints
@@ -56,8 +56,8 @@ const DEPARTMENT_ENDPOINTS = {
 
 // Option B: Single Google Apps Script routing endpoint (reads 'department' field)
 const APPS_SCRIPT_ROUTING_ENDPOINT = {
-  url: '', // e.g., 'https://script.google.com/macros/s/.../exec'
-  supportsFileUploads: false
+  url: SHEET_ENDPOINT_URL,
+  supportsFileUploads: true
 };
 
 /**
@@ -342,6 +342,74 @@ function initFileUploadValidation() {
 }
 
 /**
+ * Captures visitor IPv4/IPv6 address via ipify JSONP with a timeout fallback
+ * so ad-blockers or network restrictions never block form submission.
+ */
+function getVisitorIpAddress(timeoutMs = 3000) {
+  return new Promise((resolve) => {
+    const callbackName = '__ipifyCallback_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    const script = document.createElement('script');
+    let settled = false;
+    let timer = null;
+
+    const cleanup = () => {
+      if (timer) clearTimeout(timer);
+      try {
+        delete window[callbackName];
+      } catch (_) {
+        window[callbackName] = undefined;
+      }
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
+    };
+
+    const finish = (ip) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(ip);
+    };
+
+    window[callbackName] = (data) => {
+      const ip = data && typeof data.ip === 'string' && data.ip.trim() ? data.ip.trim() : 'Unavailable';
+      finish(ip);
+    };
+
+    script.src = 'https://api.ipify.org?format=jsonp&callback=' + encodeURIComponent(callbackName);
+    script.async = true;
+    script.onerror = () => finish('Unavailable');
+
+    timer = setTimeout(() => finish('Unavailable'), timeoutMs);
+
+    try {
+      (document.head || document.body || document.documentElement).appendChild(script);
+    } catch (_) {
+      finish('Unavailable');
+    }
+  });
+}
+
+/**
+ * Reads a File via FileReader.readAsDataURL() and returns the Base64 payload
+ * (with the Data URL prefix stripped for Google Apps Script compatibility).
+ */
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const commaIndex = result.indexOf(',');
+      resolve(commaIndex !== -1 ? result.slice(commaIndex + 1) : result);
+    };
+    reader.onerror = () => {
+      reject(reader.error || new Error('Failed to read selected PDF file.'));
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
  * 7. Hardened Form Submission, Department Routing, Pitch Deck Validation & Feedback
  */
 function initFormFeedback() {
@@ -389,7 +457,7 @@ function initFormFeedback() {
   const startupStatus = document.querySelector('#startupForm .form-status-container');
   if (startupStatus) {
     const clearDeckError = () => {
-      if (startupStatus.textContent.includes('pitch deck')) {
+      if (startupStatus.textContent.includes('pitch deck') || startupStatus.textContent.includes('Pitch Deck')) {
         startupStatus.className = 'form-status-container';
         startupStatus.textContent = '';
       }
@@ -445,7 +513,7 @@ function initFormFeedback() {
   forms.forEach(form => {
     const statusContainer = form.querySelector('.form-status-container');
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       // 1. Honeypot check: if honeypot is filled, silent discard (bot mitigation)
       const honeypot = form.querySelector('input[name="_gotcha"]');
       if (honeypot && honeypot.value.trim() !== '') {
@@ -454,96 +522,41 @@ function initFormFeedback() {
         return;
       }
 
-      // 2. Startup Form Dedicated Submission Handler (Google Sheets via Apps Script Web App)
+      // 2. Startup Form pre-submission URL normalization & pitch deck check
       if (form.id === 'startupForm') {
-        // Automatically ensure URL fields have https:// prefix right before evaluation
         normalizeStartupUrlFields(form);
 
         const fileInput = form.querySelector('#pitchDeck');
         const linkInput = form.querySelector('#pitchDeckLink');
         const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+        const isLinkVisible = linkInput && linkInput.offsetParent !== null;
         const hasLink = linkInput && linkInput.value.trim().length > 0;
 
         if (fileUploadSupported) {
-          if (!hasFile && !hasLink) {
+          if (!hasFile && !(isLinkVisible && hasLink)) {
             e.preventDefault();
             if (statusContainer) {
               statusContainer.className = 'form-status-container error visible';
-              statusContainer.textContent = 'Please provide your pitch deck by entering a deck link or uploading a PDF file.';
+              statusContainer.textContent = isLinkVisible
+                ? 'Please provide your pitch deck by entering a deck link or uploading a PDF file.'
+                : 'Please upload your Pitch Deck PDF before submitting.';
             }
-            if (linkInput) linkInput.focus();
+            if (isLinkVisible && linkInput) {
+              linkInput.focus();
+            } else if (fileInput) {
+              fileInput.focus();
+            }
             return;
           }
-        } else {
-          if (!hasLink) {
-            e.preventDefault();
-            if (statusContainer) {
-              statusContainer.className = 'form-status-container error visible';
-              statusContainer.textContent = 'Please enter a valid viewing link for your pitch deck.';
-            }
-            if (linkInput) linkInput.focus();
-            return;
-          }
-        }
-
-        // Check native HTML5 validation
-        if (!form.checkValidity()) {
+        } else if (!hasLink) {
+          e.preventDefault();
           if (statusContainer) {
             statusContainer.className = 'form-status-container error visible';
-            statusContainer.textContent = 'Please complete all required fields correctly before submitting.';
+            statusContainer.textContent = 'Please enter a valid viewing link for your pitch deck.';
           }
+          if (linkInput) linkInput.focus();
           return;
         }
-
-        e.preventDefault();
-
-        // Disable submit button immediately & indicate progress
-        const submitBtn = form.querySelector('button[type="submit"]');
-        const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.innerHTML = 'Submitting In Confidence...';
-        }
-
-        // Preview simulation fallback if placeholder has not been replaced yet
-        if (!SHEET_ENDPOINT_URL || SHEET_ENDPOINT_URL.includes('REPLACE_ME')) {
-          console.info('SHEET_ENDPOINT_URL has placeholder "REPLACE_ME". Simulating submission for preview...');
-          setTimeout(() => {
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.innerHTML = originalBtnHTML;
-            }
-            renderSubmissionSuccess(form);
-          }, 800);
-          return;
-        }
-
-        // Direct fetch to Google Apps Script Web App
-        fetch(SHEET_ENDPOINT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          body: new FormData(form)
-        })
-        .then(() => {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalBtnHTML;
-          }
-          renderSubmissionSuccess(form);
-        })
-        .catch(err => {
-          console.error('Submission transmission error:', err);
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalBtnHTML;
-          }
-          if (statusContainer) {
-            statusContainer.className = 'form-status-container error visible';
-            statusContainer.textContent = 'Submission error: Secure transmission could not be completed. Please try again or email us directly at ventures@manthancapital.com';
-          }
-        });
-
-        return;
       }
 
       // 3. Check native HTML5 validation
@@ -555,70 +568,91 @@ function initFormFeedback() {
         return;
       }
 
-      // 4. Resolve Target Endpoint (with department routing support)
-      const endpoint = resolveEndpoint(form);
-      const activeEndpoint = endpoint.url;
+      e.preventDefault();
 
-      // 5. Disable submit button while sending
+      // Clear any previous error banner
+      if (statusContainer) {
+        statusContainer.className = 'form-status-container';
+        statusContainer.textContent = '';
+      }
+
+      // 4. Resolve Target Endpoint
+      const endpoint = resolveEndpoint(form);
+      const targetUrl = (endpoint && endpoint.url && !endpoint.url.includes('placeholder'))
+        ? endpoint.url
+        : SHEET_ENDPOINT_URL;
+
+      // 5. Disable submit button immediately while preparing & sending
       const submitBtn = form.querySelector('button[type="submit"]');
       const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = 'Transmitting In Confidence...';
+        submitBtn.innerHTML = form.id === 'startupForm'
+          ? 'Submitting In Confidence...'
+          : 'Transmitting In Confidence...';
       }
 
-      // 6. Handle submission (Simulation vs Live Endpoint)
-      if (!activeEndpoint || activeEndpoint.includes('placeholder')) {
-        e.preventDefault();
-        setTimeout(() => {
-          renderSubmissionSuccess(form);
-        }, 700);
-      } else {
-        e.preventDefault();
+      try {
         const formData = new FormData(form);
+
         // Ensure the routed department reaches the endpoint even if the
         // dropdown was changed without a 'change' event firing.
-        if (endpoint.departmentEmail) {
+        if (endpoint && endpoint.departmentEmail) {
           formData.set('department_email', endpoint.departmentEmail);
         }
-        const isGoogleScript = activeEndpoint.includes('script.google.com');
-        const fetchOptions = {
-          method: 'POST',
-          body: formData
-        };
-        if (!isGoogleScript) {
-          fetchOptions.headers = { 'Accept': 'application/json' };
+
+        // 6. PDF Upload Workaround: Base64-encode #pitchDeck and remove raw file entry
+        const pitchDeckInput = form.querySelector('#pitchDeck');
+        const selectedFile = pitchDeckInput && pitchDeckInput.files && pitchDeckInput.files.length > 0
+          ? pitchDeckInput.files[0]
+          : null;
+        const fileFieldName = (pitchDeckInput && pitchDeckInput.name) ? pitchDeckInput.name : 'pitchDeck';
+
+        if (pitchDeckInput) {
+          formData.delete(fileFieldName);
         }
 
-        fetch(activeEndpoint, fetchOptions)
-        .then(response => {
-          if (response.ok || response.type === 'opaque') {
-            return response.json().catch(() => ({ status: 'success' }));
-          } else {
-            return response.json().then(data => {
-              throw new Error((data && (data.error || data.message)) ? (data.error || data.message) : 'Submission failed with status ' + response.status);
-            }).catch(err => {
-              throw new Error(err.message || 'Submission failed with status ' + response.status);
-            });
-          }
-        })
-        .then(data => {
-          if (data && data.status === 'error') {
-            throw new Error(data.message || 'Submission failed');
-          }
-          renderSubmissionSuccess(form);
-        })
-        .catch(err => {
-          console.error('Submission transmission error:', err);
+        // 7. Capture visitor IP via ipify JSONP (with timeout/error fallback) & read PDF if selected
+        const [ipAddress, pdfBase64] = await Promise.all([
+          getVisitorIpAddress(),
+          selectedFile ? readFileAsBase64(selectedFile) : Promise.resolve(null)
+        ]);
+
+        formData.set('IP Address', ipAddress);
+
+        if (selectedFile && pdfBase64 !== null) {
+          formData.append('PDF_Base64', pdfBase64);
+          formData.append('PDF_Name', selectedFile.name);
+        }
+
+        // 8. POST to Google Apps Script Web App with mode: 'no-cors'
+        const response = await fetch(targetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: formData
+        });
+
+        // Treat an opaque resolved response (mode: 'no-cors') or ok response as success
+        if (response && (response.type === 'opaque' || response.ok)) {
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalBtnHTML;
           }
-          if (statusContainer) {
-            statusContainer.className = 'form-status-container error visible';
-            statusContainer.textContent = 'Submission error: ' + (err.message || 'Secure transmission could not be completed. Please try again or email us directly at ventures@manthancapital.com');
-          }
-        });
+          renderSubmissionSuccess(form);
+        } else {
+          throw new Error('Submission failed with status ' + (response ? response.status : 'unknown'));
+        }
+      } catch (err) {
+        console.error('Submission transmission error:', err);
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHTML;
+        }
+        if (statusContainer) {
+          statusContainer.className = 'form-status-container error visible';
+          statusContainer.textContent = 'Submission error: Secure transmission could not be completed. Please try again or email us directly at ventures@manthancapital.com';
+          statusContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       }
     });
   });
@@ -1055,4 +1089,3 @@ function initHeroVideo() {
     });
   }
 }
-
