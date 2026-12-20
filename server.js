@@ -49,8 +49,15 @@ app.use('/assets/video', express.static(path.join(__dirname, 'assets', 'video'),
   }
 }));
 
+// MCP Server Card Discovery (SEP-1649 / SEP-2127)
+app.get(['/.well-known/mcp/server-card.json', '/.well-known/mcp.json'], (req, res) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.sendFile(path.join(__dirname, '.well-known', 'mcp', 'server-card.json'));
+});
+
 // Serve static assets with clean URL support (resolves /startups to startups.html)
-app.use(express.static(__dirname, { extensions: ['html'] }));
+app.use(express.static(__dirname, { extensions: ['html'], dotfiles: 'allow' }));
 
 // Fallback for the root route
 app.get('/', (req, res) => {

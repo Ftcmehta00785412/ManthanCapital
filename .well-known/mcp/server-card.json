@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "com.manthanworld.mcp",
+  "title": "Manthan Capital PTE MCP Server",
+  "version": "1.0.0",
+  "description": "MCP Server Card for Manthan Capital PTE — Singapore institutional venture capital and bespoke personal liquidity.",
+  "websiteUrl": "https://www.manthanworld.com/",
+  "endpoint": "https://www.manthanworld.com/api/mcp",
+  "endpointUrl": "https://www.manthanworld.com/api/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://www.manthanworld.com/api/mcp",
+    "protocolVersions": [
+      "2025-06-18",
+      "2024-11-05"
+    ]
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    }
+  },
+  "serverInfo": {
+    "name": "com.manthanworld.mcp",
+    "version": "1.0.0"
+  }
+}
