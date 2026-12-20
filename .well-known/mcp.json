@@ -4,12 +4,12 @@
   "title": "Manthan Capital PTE MCP Server",
   "version": "1.0.0",
   "description": "MCP Server Card for Manthan Capital PTE — Singapore institutional venture capital and bespoke personal liquidity.",
-  "websiteUrl": "https://www.manthanworld.com/",
-  "endpoint": "https://www.manthanworld.com/api/mcp",
-  "endpointUrl": "https://www.manthanworld.com/api/mcp",
+  "websiteUrl": "https://manthanworld.com/",
+  "endpoint": "https://manthanworld.com/api/mcp",
+  "endpointUrl": "https://manthanworld.com/api/mcp",
   "transport": {
     "type": "streamable-http",
-    "url": "https://www.manthanworld.com/api/mcp",
+    "url": "https://manthanworld.com/api/mcp",
     "protocolVersions": [
       "2025-06-18",
       "2024-11-05"
