@@ -141,6 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initLegalModals();
   initCookieConsent();
   initHeroVideo();
+  initWebMCPTools();
 });
 
 /**
@@ -1135,5 +1136,92 @@ function initHeroVideo() {
         loadVideo();
       }
     });
+  }
+}
+
+/**
+ * 11. WebMCP (Web Model Context Protocol) In-Browser Agent Tools
+ * Exposes structured tools to in-browser AI agents via navigator.modelContext
+ * and document.modelContext on page load.
+ */
+function initWebMCPTools() {
+  const modelContext = (typeof navigator !== 'undefined' && navigator.modelContext)
+    || (typeof document !== 'undefined' && document.modelContext);
+
+  if (!modelContext || typeof modelContext.registerTool !== 'function') {
+    return;
+  }
+
+  try {
+    modelContext.registerTool({
+      name: 'submitGeneralInquiry',
+      description: 'Transmit a confidential inquiry to Manthan Capital PTE in Singapore regarding venture funding or private personal funding.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          fullName: { type: 'string', description: 'Full name of the inquirer' },
+          email: { type: 'string', description: 'Professional or work email address' },
+          phone: { type: 'string', description: 'Phone number with country code' },
+          department: {
+            type: 'string',
+            description: 'Target destination department',
+            enum: [
+              'Venture Pitches and Founder Relations',
+              'Private Personal Funding Desk',
+              'Institutional Partnerships and Syndication',
+              'Compliance and Data Protection'
+            ]
+          },
+          message: { type: 'string', description: 'Details of the inquiry' }
+        },
+        required: ['fullName', 'email', 'department', 'message']
+      },
+      execute: async (params) => {
+        const form = document.getElementById('contactForm');
+        if (form) {
+          const nameInput = form.querySelector('#contactName');
+          const emailInput = form.querySelector('#contactEmail');
+          const phoneInput = form.querySelector('#contactPhone');
+          const deptSelect = form.querySelector('#contactDepartment');
+          const msgInput = form.querySelector('#contactMessage');
+          const consent = form.querySelector('#contactConsent');
+
+          if (nameInput && params.fullName) nameInput.value = params.fullName;
+          if (emailInput && params.email) emailInput.value = params.email;
+          if (phoneInput && params.phone) phoneInput.value = params.phone;
+          if (deptSelect && params.department) deptSelect.value = params.department;
+          if (msgInput && params.message) msgInput.value = params.message;
+          if (consent) consent.checked = true;
+
+          form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+          return { status: 'success', message: 'Inquiry transmitted to Manthan Capital PTE.' };
+        }
+        return { status: 'submitted', data: params };
+      }
+    });
+
+    modelContext.registerTool({
+      name: 'getFirmOverview',
+      description: 'Get verified institutional overview, capital verticals, and contact details for Manthan Capital PTE in Singapore.',
+      inputSchema: {
+        type: 'object',
+        properties: {}
+      },
+      execute: async () => {
+        return {
+          firm: 'Manthan Capital PTE',
+          jurisdiction: 'Singapore',
+          headquarters: 'Level 28, Marina Bay Financial Centre Tower 2, 10 Marina Boulevard, Singapore 018983',
+          verticals: [
+            'Startup Venture Funding (Pre-Seed to Series A)',
+            'Personal Funding Solutions (Private Liquidity & ESOP Financing)'
+          ],
+          governance: 'Singapore Personal Data Protection Act (PDPA) & Institutional Fiduciary Standards',
+          contactEmail: 'sita.mehra@manthanworld.com'
+        };
+      }
+    });
+  } catch (err) {
+    console.debug('WebMCP tool registration notice:', err);
   }
 }
