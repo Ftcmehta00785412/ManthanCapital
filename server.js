@@ -8,8 +8,22 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Global Security Headers (6/6 compliance: HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy)
+app.use((req, res, next) => {
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://api.ipify.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; media-src 'self' https: data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://formspree.io; frame-ancestors 'self' https://*.run.app https://*.google.com https://*.googleusercontent.com; base-uri 'self'; form-action 'self' https://script.google.com https://formspree.io;"
+  );
+  next();
+});
+
 // Clean URL routes: /startups -> startups.html
-const CLEAN_URLS = ['startups', 'personal-funding', 'about', 'contact'];
+const CLEAN_URLS = ['startups', 'personal-funding', 'tools', 'about', 'contact'];
 
 // Redirect legacy .html paths to their clean URL equivalents (single canonical form)
 app.get('/:page', (req, res, next) => {

@@ -8,6 +8,7 @@ Manthan Capital PTE is an institutional investment firm based in Singapore, oper
 
 - [Startup Venture Funding](https://manthanworld.com/startups): Early-stage venture capital (Pre-Seed to Series A) for technology startups across FinTech, Enterprise SaaS, and Deep Tech/AI in Singapore and Southeast Asia. Institutional committee evaluation with 3 to 5 business day screening window.
 - [Personal Funding Solutions](https://manthanworld.com/personal-funding): Bespoke private liquidity, stock option/ESOP financing, and structured credit for accredited investors, corporate executives, and high-net-worth individuals without invasive public filings.
+- [Interactive Financial Tools](https://manthanworld.com/tools): Institutional ESOP exercise cost & tax calculator (covering Singapore IRAS deemed exercise rules) and real-time dual-vertical funding eligibility checker.
 
 ## The Firm & Governance
 

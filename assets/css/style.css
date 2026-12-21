@@ -2133,4 +2133,41 @@ textarea.form-control {
   }
 }
 
+/* --------------------------------------------------------------------------
+   22. Interactive Tools Styles (ESOP Calculator & Eligibility Checker)
+   -------------------------------------------------------------------------- */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .calculator-grid {
+    grid-template-columns: 1fr !important;
+    gap: 2rem !important;
+  }
+
+  #startupCheckerPanel > div,
+  #personalCheckerPanel > div {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.calc-panel-card input:focus,
+.calc-panel-card select:focus,
+.checker-panel select:focus {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 1px;
+  border-color: var(--color-gold) !important;
+}
+
+.checker-tab-btn:hover {
+  opacity: 0.92;
+}
+
+.checker-tab-btn:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+
 

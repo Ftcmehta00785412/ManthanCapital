@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Interactive Financial Tools & Calculators | Manthan Capital</title>
+  <meta name="description" content="Calculate your ESOP exercise cost, Singapore IRAS tax liability, and verify your startup venture or personal funding eligibility with Manthan Capital.">
+  <link rel="canonical" href="https://manthanworld.com/tools">
+  <link rel="alternate" hreflang="en-SG" href="https://manthanworld.com/tools">
+  <link rel="alternate" hreflang="x-default" href="https://manthanworld.com/tools">
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs.txt">
+
+  <!-- OpenGraph Meta -->
+  <meta property="og:title" content="Interactive Financial Tools & Calculators | Manthan Capital PTE">
+  <meta property="og:description" content="Institutional ESOP cost and tax calculators, plus real-time funding eligibility checkers for founders and executives in Singapore.">
+  <meta property="og:image" content="https://manthanworld.com/assets/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Manthan Capital PTE — Interactive Financial Tools">
+  <meta property="og:url" content="https://manthanworld.com/tools">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_SG">
+  <meta property="og:site_name" content="Manthan Capital PTE">
+
+  <!-- Twitter Card Meta -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Interactive Financial Tools & Calculators | Manthan Capital PTE">
+  <meta name="twitter:description" content="ESOP exercise cost and tax calculator, plus institutional funding eligibility checker.">
+  <meta name="twitter:image" content="https://manthanworld.com/assets/images/og-image.png">
+
+  <!-- Favicon and App Icons -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+
+  <!-- WebApplication Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Manthan Capital Interactive Financial Tools",
+    "url": "https://manthanworld.com/tools",
+    "description": "Institutional ESOP exercise cost & tax liability calculator, along with dual-vertical venture and personal funding eligibility checker.",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Manthan Capital PTE",
+      "url": "https://manthanworld.com/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Accessible Skip to Content Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Shared Sticky Institutional Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-container">
+      <nav class="navbar" aria-label="Main Navigation">
+        <a href="/" class="logo-link">
+          <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="nav-logo">
+        </a>
+
+        <!-- Mobile Hamburger Toggle -->
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle Navigation Menu" aria-expanded="false" aria-controls="navMenu">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+
+        <!-- Navigation Links -->
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="/" class="nav-link">Home</a></li>
+          <li><a href="/startups" class="nav-link">Startups</a></li>
+          <li><a href="/personal-funding" class="nav-link">Personal Funding</a></li>
+          <li><a href="/tools" class="nav-link active">Tools</a></li>
+          <li><a href="/about" class="nav-link">About Us</a></li>
+          <li><a href="/contact" class="btn-nav-contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Page Banner -->
+    <section class="page-banner" aria-labelledby="toolsBannerTitle">
+      <div class="container">
+        <span class="hero-tagline">Institutional Utilities</span>
+        <h1 class="page-banner-title" id="toolsBannerTitle">Interactive Financial Tools</h1>
+        <p class="page-banner-desc">
+          Model your equity option exercise costs, calculate IRAS tax obligations, and evaluate your institutional funding eligibility in real time.
+        </p>
+      </div>
+    </section>
+
+    <!-- Quick Tool Anchor Nav -->
+    <section class="tool-anchor-nav" style="background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding: 1.25rem 0;">
+      <div class="container" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+        <div style="font-size: 0.9rem; font-weight: 600; color: var(--color-navy); display: flex; align-items: center; gap: 0.5rem;">
+          <span style="color: var(--color-gold);">◆</span> Select Utility:
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="#esop-calculator" class="btn btn-outline-navy" style="font-size: 0.85rem; padding: 0.5rem 1rem;">ESOP Cost & Tax Calculator</a>
+          <a href="#eligibility-checker" class="btn btn-outline-navy" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Funding Eligibility Checker</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 1: ESOP Cost and Tax Calculator -->
+    <section class="section-esop-calculator" id="esop-calculator" aria-labelledby="esopCalcTitle" style="padding: 5rem 0; background: #ffffff;">
+      <div class="container">
+        <div class="text-center" style="max-width: 800px; margin: 0 auto 3.5rem;">
+          <span class="section-label">Equity Liquidity Modeling</span>
+          <h2 class="section-title" id="esopCalcTitle">ESOP Exercise Cost & Tax Calculator</h2>
+          <p class="section-desc">
+            Calculate your total out-of-pocket cash requirement, fair market value upside, and estimated employment tax liability under Singapore IRAS Section 10(1)(g) rules or international frameworks.
+          </p>
+        </div>
+
+        <div class="calculator-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start;">
+          <!-- Left: Input Controls -->
+          <div class="calc-panel-card" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 2.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-border);">
+              <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--color-navy); margin: 0;">1. Option Parameters</h3>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="currencySelect" style="font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted);">Currency:</label>
+                <select id="currencySelect" style="font-size: 0.85rem; padding: 0.35rem 0.65rem; border: 1px solid var(--color-border); border-radius: 4px; background: #ffffff; color: var(--color-navy); font-weight: 600;">
+                  <option value="SGD" selected>SGD (S$)</option>
+                  <option value="USD">USD (US$)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Vested Options Count -->
+            <div style="margin-bottom: 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                <label for="optionsCount" style="font-size: 0.9rem; font-weight: 600; color: var(--color-navy);">Number of Vested Options</label>
+                <span id="optionsCountDisplay" class="font-mono" style="font-size: 0.9rem; font-weight: 700; color: var(--color-gold);">50,000</span>
+              </div>
+              <input type="number" id="optionsCount" min="1000" max="10000000" step="1000" value="50000" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 1rem; color: var(--color-navy); margin-bottom: 0.5rem;" aria-describedby="optionsCountHelp">
+              <input type="range" id="optionsCountRange" min="5000" max="500000" step="5000" value="50000" style="width: 100%; accent-color: var(--color-gold);" aria-label="Vested Options Slider">
+              <div id="optionsCountHelp" style="font-size: 0.78rem; color: var(--color-text-muted); margin-top: 0.25rem;">Number of fully vested options eligible for exercise.</div>
+            </div>
+
+            <!-- Strike Price -->
+            <div style="margin-bottom: 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                <label for="strikePrice" style="font-size: 0.9rem; font-weight: 600; color: var(--color-navy);">Exercise / Strike Price (Per Share)</label>
+                <span id="strikePriceDisplay" class="font-mono" style="font-size: 0.9rem; font-weight: 700; color: var(--color-navy);">$1.50</span>
+              </div>
+              <div style="position: relative;">
+                <span id="strikePrefix" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-weight: 600; color: var(--color-text-muted);">$</span>
+                <input type="number" id="strikePrice" min="0.01" max="1000" step="0.1" value="1.50" style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 1rem; color: var(--color-navy);">
+              </div>
+              <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-top: 0.25rem;">Grant price fixed under your option award agreement.</div>
+            </div>
+
+            <!-- Current Fair Market Value / 409A -->
+            <div style="margin-bottom: 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                <label for="fmvPrice" style="font-size: 0.9rem; font-weight: 600; color: var(--color-navy);">Current Fair Market Value (FMV) / Share</label>
+                <span id="fmvPriceDisplay" class="font-mono" style="font-size: 0.9rem; font-weight: 700; color: var(--color-navy);">$12.00</span>
+              </div>
+              <div style="position: relative;">
+                <span id="fmvPrefix" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-weight: 600; color: var(--color-text-muted);">$</span>
+                <input type="number" id="fmvPrice" min="0.10" max="5000" step="0.5" value="12.00" style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 1rem; color: var(--color-navy);">
+              </div>
+              <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-top: 0.25rem;">Based on last preferred financing valuation, 409A appraisal, or internal round price.</div>
+            </div>
+
+            <!-- Tax Jurisdiction & Bracket -->
+            <div style="margin-bottom: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--color-border);">
+              <h4 style="font-size: 1rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.75rem;">2. Tax Jurisdiction & Marginal Rate</h4>
+              
+              <div style="margin-bottom: 1rem;">
+                <label for="taxJurisdiction" style="font-size: 0.85rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.35rem;">Applicable Tax Framework</label>
+                <select id="taxJurisdiction" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                  <option value="singapore" selected>Singapore — IRAS Deemed Exercise Rule (Employment Income)</option>
+                  <option value="india">India — Perquisite Tax (Section 17(2)(vi) Slab Rate)</option>
+                  <option value="custom">Custom / Other International Tax Jurisdiction</option>
+                </select>
+              </div>
+
+              <!-- Singapore IRAS Bracket Selector -->
+              <div id="sgTaxBracketGroup" style="margin-bottom: 1rem;">
+                <label for="sgTaxRate" style="font-size: 0.85rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.35rem;">Estimated IRAS Marginal Tax Bracket</label>
+                <select id="sgTaxRate" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                  <option value="24">24% — Income exceeding SGD 1,000,000 (Top Bracket)</option>
+                  <option value="23">23% — Income SGD 500,000 – 1,000,000</option>
+                  <option value="22" selected>22% — Income SGD 320,000 – 500,000 (Typical Senior Executive)</option>
+                  <option value="19.5">19.5% — Income SGD 240,000 – 320,000</option>
+                  <option value="18">18% — Income SGD 160,000 – 240,000</option>
+                  <option value="15">15% — Income SGD 120,000 – 160,000</option>
+                </select>
+                <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-top: 0.25rem;">Under IRAS rules, the spread between FMV and strike price at exercise is taxed as employment income.</div>
+              </div>
+
+              <!-- Custom / India Tax Rate Input -->
+              <div id="customTaxRateGroup" style="display: none; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                  <label for="customTaxRate" style="font-size: 0.85rem; font-weight: 600; color: var(--color-navy);">Applicable Tax Rate (%)</label>
+                  <span id="customTaxRateDisplay" class="font-mono" style="font-size: 0.85rem; font-weight: 700; color: var(--color-navy);">35.88%</span>
+                </div>
+                <input type="number" id="customTaxRate" min="0" max="60" step="0.5" value="35.88" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 1rem; color: var(--color-navy);">
+              </div>
+            </div>
+
+            <!-- Reset Button -->
+            <button type="button" id="btnResetEsop" style="background: none; border: 1px solid var(--color-border); padding: 0.5rem 1rem; font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted); border-radius: 4px; cursor: pointer; transition: all 0.2s;">
+              Reset to Defaults
+            </button>
+          </div>
+
+          <!-- Right: Real-time Calculation Results -->
+          <div class="calc-results-card" style="background: var(--color-navy); color: #ffffff; border-radius: var(--radius-sm); padding: 2.25rem; box-shadow: 0 10px 30px rgba(11, 29, 51, 0.12);">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 1rem;">
+              <h3 style="font-size: 1.25rem; font-weight: 700; color: #ffffff; margin: 0;">Exercise Summary</h3>
+              <span id="currencyBadge" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-gold-light); font-weight: 700;">SGD Basis</span>
+            </div>
+
+            <!-- Primary Highlight: Total Cash Outlay Needed -->
+            <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(184, 149, 106, 0.35); border-radius: var(--radius-sm); padding: 1.5rem; margin-bottom: 1.75rem;">
+              <div style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: #a8bcd4; font-weight: 600; margin-bottom: 0.4rem;">
+                Total Cash Outlay Required (Exercise + Tax)
+              </div>
+              <div id="resTotalCashOutlay" class="font-mono tabular-nums" style="font-size: 2.5rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 0.5rem;">
+                S$ 190,500
+              </div>
+              <div style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.5;">
+                This represents your immediate personal cash deficit required to exercise and settle tax withholding.
+              </div>
+            </div>
+
+            <!-- Tabular Financial Breakdown -->
+            <div style="margin-bottom: 1.75rem;">
+              <div style="font-size: 0.85rem; font-weight: 700; color: var(--color-gold-light); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.75rem;">
+                Detailed Breakdown
+              </div>
+              
+              <div style="display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.92rem;">
+                <span style="color: #cbd5e1;">Gross Fair Market Value (FMV):</span>
+                <span id="resTotalFmv" class="font-mono tabular-nums" style="font-weight: 600; color: #ffffff;">S$ 600,000</span>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.92rem;">
+                <span style="color: #cbd5e1;">Exercise / Strike Cost:</span>
+                <span id="resStrikeCost" class="font-mono tabular-nums" style="font-weight: 600; color: #ffffff;">S$ 75,000</span>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.92rem;">
+                <span style="color: #cbd5e1;">Pre-Tax Paper Gain (Spread):</span>
+                <span id="resPreTaxGain" class="font-mono tabular-nums" style="font-weight: 600; color: var(--color-gold-light);">S$ 525,000</span>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.92rem;">
+                <span style="color: #cbd5e1;">Estimated Tax Due (<span id="resTaxRateLabel">22%</span>):</span>
+                <span id="resTaxDue" class="font-mono tabular-nums" style="font-weight: 600; color: #fca5a5;">S$ 115,500</span>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; font-size: 0.95rem; font-weight: 700;">
+                <span style="color: #ffffff;">Potential Net Paper Equity:</span>
+                <span id="resNetEquity" class="font-mono tabular-nums" style="color: #86efac;">S$ 409,500</span>
+              </div>
+            </div>
+
+            <!-- Manthan Capital Solution Box -->
+            <div style="background: rgba(184, 149, 106, 0.15); border: 1px solid var(--color-gold); border-radius: var(--radius-sm); padding: 1.35rem; margin-bottom: 1.5rem;">
+              <div style="font-size: 0.85rem; font-weight: 700; color: var(--color-gold-light); margin-bottom: 0.35rem;">
+                Manthan Non-Dilutive Solution:
+              </div>
+              <p style="font-size: 0.88rem; color: #e2e8f0; line-height: 1.55; margin: 0 0 0.75rem 0;">
+                Instead of draining your personal cash reserves or forfeiting your vested options upon company departure, Manthan Capital can advance up to <strong>100% of your total cash requirement</strong> against your equity value.
+              </p>
+              <div style="font-size: 0.82rem; color: #cbd5e1;">
+                • No personal equity sale required<br>
+                • Retain upside until IPO or corporate liquidity event<br>
+                • Structured for C-suite executives and tech founders
+              </div>
+            </div>
+
+            <a href="/personal-funding#inquire" id="btnEsopInquire" class="btn btn-gold" style="display: block; text-align: center; width: 100%;">
+              Inquire for ESOP Exercise Financing
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 2: Funding Eligibility Checker -->
+    <section class="section-eligibility-checker" id="eligibility-checker" aria-labelledby="checkerTitle" style="padding: 5rem 0; background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);">
+      <div class="container">
+        <div class="text-center" style="max-width: 820px; margin: 0 auto 3.5rem;">
+          <span class="section-label">Pre-Qualification Engine</span>
+          <h2 class="section-title" id="checkerTitle">Institutional Funding Eligibility Checker</h2>
+          <p class="section-desc">
+            Evaluate your fit for Manthan Capital's investment verticals in under two minutes. Select your capital vertical below to run our real-time assessment.
+          </p>
+        </div>
+
+        <div style="max-width: 900px; margin: 0 auto;">
+          <!-- Track Selector Segmented Tabs -->
+          <div style="display: flex; justify-content: center; margin-bottom: 2.5rem;">
+            <div style="display: inline-flex; padding: 4px; background: #e2e8f0; border-radius: var(--radius-sm); width: 100%; max-width: 580px;">
+              <button type="button" id="tabStartupTrack" class="checker-tab-btn active" style="flex: 1; padding: 0.85rem 1.25rem; font-size: 0.95rem; font-weight: 700; border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s; background: var(--color-navy); color: #ffffff;" aria-pressed="true">
+                Startup Venture Funding
+              </button>
+              <button type="button" id="tabPersonalTrack" class="checker-tab-btn" style="flex: 1; padding: 0.85rem 1.25rem; font-size: 0.95rem; font-weight: 700; border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s; background: transparent; color: var(--color-navy);" aria-pressed="false">
+                Personal Executive Liquidity
+              </button>
+            </div>
+          </div>
+
+          <!-- Track A: Startup Assessment Form -->
+          <div id="startupCheckerPanel" class="checker-panel" style="background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 2.5rem; margin-bottom: 2rem;">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-navy); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+              <span>Venture Investment Fit Criteria</span>
+            </h3>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+              <!-- Stage -->
+              <div>
+                <label for="checkStartupStage" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Investment Round Stage *</label>
+                <select id="checkStartupStage" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                  <option value="seed" selected>Seed (Early MVP / Initial Traction)</option>
+                  <option value="pre_seed">Pre-Seed (Functional Prototype / Pre-revenue)</option>
+                  <option value="series_a">Series A (Established Product-Market Fit / Scaling ARR)</option>
+                  <option value="idea">Concept / Unbuilt Idea Phase</option>
+                </select>
+              </div>
+
+              <!-- Sector -->
+              <div>
+                <label for="checkStartupSector" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Technology Vertical *</label>
+                <select id="checkStartupSector" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                  <option value="fintech" selected>Financial Technology & Payment Rails</option>
+                  <option value="saas">Enterprise SaaS & B2B Software</option>
+                  <option value="deeptech">Deep Tech & Applied AI</option>
+                  <option value="other_tech">General Tech / Consumer Internet</option>
+                  <option value="excluded">Speculative Token / Gambling / Heavy Manufacturing</option>
+                </select>
+              </div>
+
+              <!-- Jurisdiction -->
+              <div>
+                <label for="checkStartupJurisdiction" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Incorporation & Governance *</label>
+                <select id="checkStartupJurisdiction" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                  <option value="sg_inc" selected>Singapore Incorporated / Singapore Holding Company</option>
+                  <option value="se_asia">Southeast Asia Operating Entity (Indonesia, Vietnam, etc.)</option>
+                  <option value="india">India Entity with Planned Singapore Flip</option>
+                  <option value="other">Other International Jurisdiction</option>
+                </select>
+              </div>
+
+              <!-- Traction -->
+              <div>
+                <label for="checkStartupTraction" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Current Annualized Traction / Run-Rate *</label>
+                <select id="checkStartupTraction" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                  <option value="traction_mid" selected>US$100,000 – US$500,000 ARR</option>
+                  <option value="traction_high">Exceeding US$500,000 ARR</option>
+                  <option value="traction_low">Under US$100,000 ARR with Active Pilot Users</option>
+                  <option value="pre_rev">Pre-Revenue with Working Technical Prototype</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Target Funding Check -->
+            <div style="margin-bottom: 1.5rem;">
+              <label for="checkStartupCheck" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Target Round Allocation Check</label>
+              <select id="checkStartupCheck" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                <option value="check_target" selected>US$250,000 – US$1,500,000 (Core Check Size)</option>
+                <option value="check_small">Under US$250,000</option>
+                <option value="check_large">Exceeding US$1,500,000 (Requires Syndicate Co-leads)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Track B: Personal Funding Assessment Form -->
+          <div id="personalCheckerPanel" class="checker-panel" style="display: none; background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 2.5rem; margin-bottom: 2rem;">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-navy); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+              <span>Personal Executive Facility Fit Criteria</span>
+            </h3>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+              <!-- Persona -->
+              <div>
+                <label for="checkPersonalPersona" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Professional Standing *</label>
+                <select id="checkPersonalPersona" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                  <option value="executive" selected>Senior Corporate Executive (C-Suite, VP, MD)</option>
+                  <option value="founder">Venture-Backed Technology Founder</option>
+                  <option value="partner">Partner at Tier-1 Firm (Legal, Medical, Advisory)</option>
+                  <option value="hnwi">High-Net-Worth Individual / Private Investor</option>
+                  <option value="other">Other Professional Status</option>
+                </select>
+              </div>
+
+              <!-- Collateral Asset -->
+              <div>
+                <label for="checkPersonalAsset" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Primary Asset / Collateral *</label>
+                <select id="checkPersonalAsset" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                  <option value="esop" selected>Vested Tech Stock Options (ESOPs) / Pre-IPO Equity</option>
+                  <option value="public_stocks">Public Listed Equities / Liquid Portfolio</option>
+                  <option value="cash_flow">Executive Cash Flow / Documented Annual Compensation</option>
+                  <option value="property">Unencumbered Residential / Commercial Real Estate</option>
+                  <option value="none">No Specific Collateral (Unsecured)</option>
+                </select>
+              </div>
+
+              <!-- Accredited Investor Status -->
+              <div>
+                <label for="checkPersonalAi" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">MAS Accredited Investor Standing *</label>
+                <select id="checkPersonalAi" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                  <option value="ai_yes" selected>Yes — Meet S$2M Net Assets or S$300k Income Criteria</option>
+                  <option value="ai_progress">Approaching Criteria / Working Towards Standing</option>
+                  <option value="ai_no">Not Accredited (Seeking Executive Cash-Flow Facility)</option>
+                </select>
+              </div>
+
+              <!-- Funding Amount -->
+              <div>
+                <label for="checkPersonalAmount" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Target Liquidity Requirement *</label>
+                <select id="checkPersonalAmount" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                  <option value="amt_mid" selected>SGD 200,000 – SGD 500,000</option>
+                  <option value="amt_high">SGD 500,000 – SGD 1,000,000+</option>
+                  <option value="amt_low">SGD 50,000 – SGD 200,000</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Desired Tenor -->
+            <div style="margin-bottom: 1.5rem;">
+              <label for="checkPersonalTenor" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Repayment Tenor & Structure</label>
+              <select id="checkPersonalTenor" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
+                <option value="tenor_bridge" selected>3 to 12 Months (Short-Term Liquidity Bridge)</option>
+                <option value="tenor_structured">12 to 36 Months (Multi-Year Structured Facility)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamic Assessment Result Card -->
+          <div id="checkerResultBox" style="background: #ffffff; border: 2px solid var(--color-navy); border-radius: var(--radius-sm); padding: 2.25rem; box-shadow: 0 4px 18px rgba(11, 29, 51, 0.08);">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-border);">
+              <div>
+                <span id="resultTrackLabel" style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: #7a5c2d;">Startup Venture Assessment</span>
+                <h4 id="resultStatusHeadline" style="font-size: 1.5rem; font-weight: 800; color: var(--color-navy); margin: 0.25rem 0 0 0;">
+                  Strong Institutional Match
+                </h4>
+              </div>
+
+              <!-- Score Indicator -->
+              <div style="text-align: right;">
+                <span style="font-size: 0.8rem; color: var(--color-text-muted); display: block;">Match Score</span>
+                <span id="resultScoreDisplay" class="font-mono tabular-nums" style="font-size: 2.25rem; font-weight: 800; color: #166534;">95%</span>
+              </div>
+            </div>
+
+            <!-- Evaluated Attributes List -->
+            <div id="resultFeedbackContainer" style="margin-bottom: 2rem;">
+              <ul id="resultFeedbackList" style="margin: 0; padding-left: 1.25rem; color: var(--color-navy); font-size: 0.95rem; line-height: 1.7;">
+                <!-- Dynamically injected feedback items -->
+              </ul>
+            </div>
+
+            <!-- Action Area -->
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; background: var(--color-surface); padding: 1.25rem 1.5rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+              <div style="font-size: 0.88rem; color: var(--color-text-muted); max-width: 500px;">
+                <strong>Next Step:</strong> <span id="resultNextStepText">Proceed to our secure intake portal. Our Singapore committee reviews submissions under bilateral PDPA confidentiality.</span>
+              </div>
+              <a href="/startups#apply" id="btnCheckerApply" class="btn btn-navy-filled" style="padding: 0.75rem 1.5rem; font-size: 0.92rem; white-space: nowrap;">
+                Apply for Venture Funding
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Methodology & Regulatory Transparency Section -->
+    <section class="section-methodology" style="padding: 4.5rem 0; background: #ffffff;">
+      <div class="container container-narrow">
+        <div class="text-center" style="margin-bottom: 2.5rem;">
+          <span class="section-label">Institutional Frameworks</span>
+          <h2 class="section-title">Methodology & Regulatory Transparency</h2>
+        </div>
+
+        <div style="display: grid; gap: 1.5rem; color: var(--color-text-muted); font-size: 0.92rem; line-height: 1.65;">
+          <div style="background: var(--color-surface); padding: 1.75rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+            <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.5rem;">1. Singapore IRAS Deemed Exercise Tax Rule</h4>
+            <p style="margin: 0;">
+              Under Section 10(1)(g) of the Singapore Income Tax Act, gains arising from employee stock option schemes (ESOPs) are assessed as employment income. The taxable perquisite is quantified as the open market value (Fair Market Value) of the shares at the point of exercise less the option exercise price. Personal income tax rates apply progressively up to 24% for Year of Assessment 2024 onwards.
+            </p>
+          </div>
+
+          <div style="background: var(--color-surface); padding: 1.75rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+            <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.5rem;">2. MAS Accredited Investor Thresholds (SFA Section 4A)</h4>
+            <p style="margin: 0;">
+              Private facilities and syndicated equity offerings by Manthan Capital PTE are administered pursuant to exemptions under the Securities and Futures Act of Singapore. Individuals qualify as Accredited Investors through verified net personal assets exceeding SGD 2M (primary residence capped at SGD 1M) or income in the preceding 12 months exceeding SGD 300k.
+            </p>
+          </div>
+
+          <div style="background: var(--color-surface); padding: 1.75rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
+            <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.5rem;">3. Informational Planning Disclaimer</h4>
+            <p style="margin: 0;">
+              The calculators and eligibility assessments provided on this page are for illustrative and preliminary planning purposes only. They do not constitute formal tax, legal, or financial advice, nor do they represent a binding commitment to fund. All formal financing structures are subject to definitive legal documentation and committee approval.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-top">
+      <div class="container">
+        <div class="footer-grid">
+          <!-- Col 1: Brand & Overview -->
+          <div>
+            <a href="/" class="footer-brand-link">
+              <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="footer-logo">
+            </a>
+            <p class="footer-firm-desc">
+              Institutional investment firm incorporated in Singapore, bridging institutional venture capital for scaling technology companies with bespoke private liquidity facilities.
+            </p>
+            <div style="margin-top: 1rem;">
+              <span class="uen-badge">ACRA UEN: 202029336Z</span>
+            </div>
+          </div>
+
+          <!-- Col 2: Funding Verticals -->
+          <div>
+            <h4 class="footer-col-title">Capital Verticals</h4>
+            <ul class="footer-links">
+              <li><a href="/startups">Startup Venture Funding</a></li>
+              <li><a href="/startups#thesis">Investment Thesis</a></li>
+              <li><a href="/startups#faq">Startup FAQs</a></li>
+              <li><a href="/personal-funding">Personal Funding</a></li>
+              <li><a href="/personal-funding#faq">Eligibility & FAQs</a></li>
+              <li><a href="/tools">Interactive Tools</a></li>
+            </ul>
+          </div>
+
+          <!-- Col 3: Institutional Links -->
+          <div>
+            <h4 class="footer-col-title">The Firm</h4>
+            <ul class="footer-links">
+              <li><a href="/about">About Manthan Capital</a></li>
+              <li><a href="/about#story">Firm Story & Values</a></li>
+              <li><a href="/about#team">Investment Committee</a></li>
+              <li><a href="/contact">Singapore Headquarters</a></li>
+              <li><a href="#" data-open-modal="privacy">PDPA Privacy Policy</a></li>
+              <li><a href="#" data-open-modal="terms">Terms of Engagement</a></li>
+            </ul>
+          </div>
+
+          <!-- Col 4: Singapore Headquarters -->
+          <div>
+            <h4 class="footer-col-title">Singapore Office</h4>
+            <p style="font-size: 0.88rem; color: #a8bcd4; line-height: 1.6; margin-bottom: 0.75rem;">
+              Level 28, Marina Bay Financial Centre Tower 2, 10 Marina Boulevard, Singapore 018983
+            </p>
+            <p style="font-size: 0.88rem; color: #a8bcd4;">
+              Inquiries: <a href="mailto:sita.mehra@manthanworld.com" style="color: var(--color-gold-light);">sita.mehra@manthanworld.com</a>
+            </p>
+            <div style="margin-top: 1rem;">
+              <a href="/contact" class="btn btn-outline-white" style="font-size: 0.82rem; padding: 0.5rem 1rem;">Office Directory</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legal Disclaimer Bar -->
+    <div class="footer-legal-bar">
+      <div class="container">
+        <p class="legal-disclaimer">
+          <strong>Institutional Notice & Regulatory Disclaimer:</strong> Nothing on this website constitutes financial advice, an offer to sell, or a solicitation of an offer to buy any securities, financial instruments, investments, or personal loan products. Manthan Capital PTE does not provide retail advisory services. All investments involve substantial risk of loss. Personal funding solutions are subject to credit approval, institutional eligibility criteria, and final contractual documentation under applicable Singapore regulations.
+        </p>
+
+        <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="footer-logo">
+
+        <div class="footer-bottom-row">
+          <div>
+            &copy; 2026 Manthan Capital PTE. All rights reserved.
+          </div>
+          <div class="footer-legal-links">
+            <a href="#" data-open-modal="privacy">Privacy Policy (PDPA)</a>
+            <a href="#" data-open-modal="terms">Terms of Use</a>
+            <a href="#" data-open-modal="cookies">Cookie Preferences</a>
+            <a href="/contact">Legal & Compliance</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: PDPA Privacy Policy -->
+  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" aria-label="Close dialog">&times;</button>
+      <h3 class="modal-title" id="privacyModalTitle">PDPA Privacy Policy</h3>
+      <div class="modal-body">
+        <p>Manthan Capital PTE is committed to complying with the Personal Data Protection Act 2012 of Singapore ("PDPA") and maintaining institutional confidentiality across all investor and founder engagements.</p>
+        
+        <h4>1. Collection & Purpose</h4>
+        <p>We collect personal and corporate contact data solely when voluntarily submitted for preliminary evaluation of venture investments or private funding inquiries. In compliance with Singapore Personal Data Protection Commission guidelines, we strictly do not collect National Registration Identity Card (NRIC) numbers, Foreign Identification Numbers (FIN), or passport copies on initial inquiry forms.</p>
+
+        <h4>2. Data Retention</h4>
+        <p>Personal data is retained only for as long as necessary to fulfill the operational and diligence purposes for which it was collected, or to satisfy legal, regulatory, accounting, or reporting requirements under Singapore corporate law. Once the retention period lapses, all digital and physical records are securely purged or anonymized.</p>
+
+        <h4>3. Cross-Border Data Transfers</h4>
+        <p>Where personal data is transferred across borders (for example, between Singapore and overseas investment syndicates or cloud infrastructure), Manthan Capital PTE ensures that the recipient jurisdiction provides a standard of protection comparable to Singapore's PDPA through legally binding agreements or recognized certification mechanisms.</p>
+
+        <h4>4. Your Individual Rights</h4>
+        <p>You have the right to request access to the personal data we hold about you, request corrections to inaccurate records, or withdraw your consent for future communications at any time.</p>
+
+        <h4>5. Cross-Border Indian Residents Notice (DPDP Act, 2023)</h4>
+        <p>We also handle personal data of Indian residents in line with the Digital Personal Data Protection (DPDP) Act, 2023, ensuring transparent notice, purpose limitation, and lawful cross-border processing standards.</p>
+
+        <h4>6. Data Protection Officer (DPO) Contact</h4>
+        <p>For inquiries, access requests, or privacy grievances, contact our designated Data Protection Officer at <code>privacy@manthanworld.com</code> or by mail to: Data Protection Officer, Manthan Capital PTE, Level 28, Marina Bay Financial Centre Tower 2, 10 Marina Boulevard, Singapore 018983.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Terms of Engagement -->
+  <div class="modal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" aria-label="Close dialog">&times;</button>
+      <h3 class="modal-title" id="termsModalTitle">Terms of Engagement & Legal Disclaimer</h3>
+      <div class="modal-body">
+        <h4>1. Informational Purpose Only</h4>
+        <p>The materials, metrics, thesis statements, calculators, and forms on this website are published solely for general informational and preliminary lead-capture purposes. Nothing contained herein constitutes an offer, solicitation, or recommendation.</p>
+        <h4>2. Accredited & Institutional Framework</h4>
+        <p>Transactions and capital facilities are structured and executed in compliance with Singapore financial regulatory exemptions applicable to private entities and accredited counterparties.</p>
+        <h4>3. Governing Law</h4>
+        <p>These terms and all preliminary engagements are governed exclusively by the laws of the Republic of Singapore.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDPA Cookie Consent Banner Overlay -->
+  <div class="cookie-overlay" id="cookieOverlay" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" aria-describedby="cookieModalDesc">
+    <div class="cookie-modal" id="cookieModal">
+      <div class="cookie-content">
+        <h3 class="cookie-title" id="cookieModalTitle">We value your privacy</h3>
+        <p class="cookie-desc" id="cookieModalDesc">
+          We use cookies and related technologies to enhance your browsing experience, analyze site usage, and support our institutional services in compliance with Singapore's Personal Data Protection Act (PDPA). You can choose to accept all cookies, customize your preferences, or decline non-essential cookies.
+        </p>
+
+        <!-- Expandable Customize Panel -->
+        <div class="cookie-customize-panel" id="cookieCustomizePanel" hidden>
+          <div class="cookie-category">
+            <div class="cookie-category-header">
+              <span class="cookie-cat-name">Strictly Necessary Cookies</span>
+              <span class="cookie-cat-status">Always Active</span>
+            </div>
+            <p class="cookie-cat-desc">Essential for website security, accessibility, and regulatory session management. These cannot be disabled.</p>
+          </div>
+          <div class="cookie-category">
+            <div class="cookie-category-header">
+              <label for="cookieAnalytics" class="cookie-cat-label">
+                <input type="checkbox" id="cookieAnalytics">
+                <span class="cookie-cat-name">Analytics & Performance</span>
+              </label>
+              <span class="cookie-cat-optional">Optional</span>
+            </div>
+            <p class="cookie-cat-desc">Enables traffic metrics and anonymized telemetry to optimize institutional workflows and performance.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cookie-actions">
+        <button type="button" class="btn-cookie-outline" id="btnCookieCustomize" aria-expanded="false">Customize</button>
+        <button type="button" class="btn-cookie-solid btn-cookie-reject" id="btnCookieReject">Reject All</button>
+        <button type="button" class="btn-cookie-solid btn-cookie-accept" id="btnCookieAccept">Accept All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Quick Connect Button -->
+  <a href="https://wa.me/919650119176?text=Hello%20Manthan%20Capital%2C%20I%20would%20like%20to%20inquire%20about%20funding%20solutions." 
+     class="whatsapp-float-btn" 
+     target="_blank" 
+     rel="noopener noreferrer" 
+     aria-label="Chat with Manthan Capital on WhatsApp">
+    <svg class="whatsapp-icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+      <path d="M16.02 2C8.28 2 2 8.27 2 16c0 2.65.73 5.13 2 7.25L2 30l7.02-1.96C11.04 29.23 13.46 30 16.02 30c7.74 0 14.02-6.27 14.02-14S23.76 2 16.02 2zm8.17 19.86c-.34.96-1.7 1.83-2.76 2.06-.73.16-1.68.29-4.88-1.04-4.09-1.7-6.73-5.83-6.93-6.11-.2-.27-1.67-2.22-1.67-4.24s1.05-3.01 1.43-3.43c.38-.41.83-.52 1.1-.52.28 0 .55 0 .79.02.26.01.6.09.93.84.34.78 1.17 2.85 1.28 3.06.1.21.17.45.03.73-.14.27-.21.45-.41.69-.21.24-.43.53-.62.71-.21.21-.42.43-.18.84.24.41 1.07 1.76 2.3 2.85 1.58 1.4 2.91 1.84 3.32 2.05.41.21.66.17.9-.1.24-.28 1.03-1.2 1.31-1.62.28-.41.55-.34.93-.21.38.14 2.41 1.14 2.83 1.34.41.21.69.31.79.48.1.18.1 1.01-.24 1.97z"/>
+    </svg>
+    <span class="whatsapp-label">Chat with Us</span>
+  </a>
+
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>

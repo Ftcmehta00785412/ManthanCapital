@@ -142,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCookieConsent();
   initHeroVideo();
   initWebMCPTools();
+  initInteractiveTools();
 });
 
 /**
@@ -1221,7 +1222,478 @@ function initWebMCPTools() {
         };
       }
     });
+
+    modelContext.registerTool({
+      name: 'calculateEsopCostAndTax',
+      description: 'Calculate ESOP exercise cost, pre-tax value spread, and estimated tax liability under Singapore IRAS or custom marginal rates.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          optionsCount: { type: 'number', description: 'Number of vested stock options' },
+          strikePrice: { type: 'number', description: 'Grant or strike price per share' },
+          fairMarketValue: { type: 'number', description: 'Current fair market value or round share price' },
+          taxRatePercent: { type: 'number', description: 'Marginal tax rate percentage (default 22 for Singapore IRAS)' },
+          currency: { type: 'string', enum: ['SGD', 'USD'], description: 'Currency basis' }
+        },
+        required: ['optionsCount', 'strikePrice', 'fairMarketValue']
+      },
+      execute: async (params) => {
+        const count = params.optionsCount || 0;
+        const strike = params.strikePrice || 0;
+        const fmv = params.fairMarketValue || 0;
+        const taxRate = params.taxRatePercent !== undefined ? params.taxRatePercent : 22;
+        const currency = params.currency || 'SGD';
+
+        const strikeCost = count * strike;
+        const totalFmv = count * fmv;
+        const spread = Math.max(0, fmv - strike);
+        const preTaxGain = count * spread;
+        const taxDue = preTaxGain * (taxRate / 100);
+        const totalCashOutlay = strikeCost + taxDue;
+        const netEquity = Math.max(0, totalFmv - totalCashOutlay);
+
+        return {
+          currency,
+          optionsCount: count,
+          exerciseStrikeCost: strikeCost,
+          totalFairMarketValue: totalFmv,
+          preTaxGainSpread: preTaxGain,
+          estimatedTaxDue: taxDue,
+          taxRatePercent: taxRate,
+          totalCashOutlayRequired: totalCashOutlay,
+          potentialNetPaperEquity: netEquity,
+          manthanSolution: 'Manthan Capital can advance up to 100% of total cash outlay as non-dilutive liquidity.'
+        };
+      }
+    });
   } catch (err) {
     console.debug('WebMCP tool registration notice:', err);
   }
 }
+
+/**
+ * 12. Interactive Financial Tools (ESOP Calculator & Funding Eligibility Checker)
+ */
+function initInteractiveTools() {
+  initEsopCalculator();
+  initEligibilityChecker();
+}
+
+function initEsopCalculator() {
+  const optionsInput = document.getElementById('optionsCount');
+  const optionsRange = document.getElementById('optionsCountRange');
+  const optionsDisplay = document.getElementById('optionsCountDisplay');
+  const strikeInput = document.getElementById('strikePrice');
+  const strikeDisplay = document.getElementById('strikePriceDisplay');
+  const strikePrefix = document.getElementById('strikePrefix');
+  const fmvInput = document.getElementById('fmvPrice');
+  const fmvDisplay = document.getElementById('fmvPriceDisplay');
+  const fmvPrefix = document.getElementById('fmvPrefix');
+  const currencySelect = document.getElementById('currencySelect');
+  const currencyBadge = document.getElementById('currencyBadge');
+  const taxJurisdiction = document.getElementById('taxJurisdiction');
+  const sgTaxBracketGroup = document.getElementById('sgTaxBracketGroup');
+  const sgTaxRate = document.getElementById('sgTaxRate');
+  const customTaxRateGroup = document.getElementById('customTaxRateGroup');
+  const customTaxRate = document.getElementById('customTaxRate');
+  const customTaxRateDisplay = document.getElementById('customTaxRateDisplay');
+  const btnReset = document.getElementById('btnResetEsop');
+  const btnEsopInquire = document.getElementById('btnEsopInquire');
+
+  const resTotalCashOutlay = document.getElementById('resTotalCashOutlay');
+  const resTotalFmv = document.getElementById('resTotalFmv');
+  const resStrikeCost = document.getElementById('resStrikeCost');
+  const resPreTaxGain = document.getElementById('resPreTaxGain');
+  const resTaxDue = document.getElementById('resTaxDue');
+  const resTaxRateLabel = document.getElementById('resTaxRateLabel');
+  const resNetEquity = document.getElementById('resNetEquity');
+
+  if (!optionsInput || !strikeInput || !fmvInput || !resTotalCashOutlay) return;
+
+  const numFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const currFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const calculate = () => {
+    const isUSD = currencySelect ? currencySelect.value === 'USD' : false;
+    const prefix = isUSD ? 'US$ ' : 'S$ ';
+    const sym = isUSD ? '$' : 'S$';
+
+    if (strikePrefix) strikePrefix.textContent = sym;
+    if (fmvPrefix) fmvPrefix.textContent = sym;
+    if (currencyBadge) currencyBadge.textContent = isUSD ? 'USD Basis' : 'SGD Basis';
+
+    const options = Math.max(0, parseInt(optionsInput.value, 10) || 0);
+    const strike = Math.max(0, parseFloat(strikeInput.value) || 0);
+    const fmv = Math.max(0, parseFloat(fmvInput.value) || 0);
+
+    if (optionsDisplay) optionsDisplay.textContent = numFormat.format(options);
+    if (strikeDisplay) strikeDisplay.textContent = `${sym}${currFormat.format(strike)}`;
+    if (fmvDisplay) fmvDisplay.textContent = `${sym}${currFormat.format(fmv)}`;
+
+    // Resolve tax rate
+    let taxRate = 22;
+    const jurisdiction = taxJurisdiction ? taxJurisdiction.value : 'singapore';
+
+    if (jurisdiction === 'singapore') {
+      if (sgTaxBracketGroup) sgTaxBracketGroup.style.display = 'block';
+      if (customTaxRateGroup) customTaxRateGroup.style.display = 'none';
+      taxRate = sgTaxRate ? (parseFloat(sgTaxRate.value) || 22) : 22;
+    } else if (jurisdiction === 'india') {
+      if (sgTaxBracketGroup) sgTaxBracketGroup.style.display = 'none';
+      if (customTaxRateGroup) customTaxRateGroup.style.display = 'block';
+      if (customTaxRate) customTaxRate.value = '35.88';
+      if (customTaxRateDisplay) customTaxRateDisplay.textContent = '35.88%';
+      taxRate = 35.88;
+    } else {
+      if (sgTaxBracketGroup) sgTaxBracketGroup.style.display = 'none';
+      if (customTaxRateGroup) customTaxRateGroup.style.display = 'block';
+      taxRate = customTaxRate ? (parseFloat(customTaxRate.value) || 0) : 20;
+      if (customTaxRateDisplay) customTaxRateDisplay.textContent = `${taxRate}%`;
+    }
+
+    if (resTaxRateLabel) resTaxRateLabel.textContent = `${taxRate}%`;
+
+    // Calculations
+    const totalStrikeCost = options * strike;
+    const totalFmv = options * fmv;
+    const spreadPerShare = Math.max(0, fmv - strike);
+    const preTaxGain = options * spreadPerShare;
+    const estimatedTaxDue = preTaxGain * (taxRate / 100);
+    const totalCashOutlay = totalStrikeCost + estimatedTaxDue;
+    const netPaperEquity = Math.max(0, totalFmv - totalCashOutlay);
+
+    // Update DOM
+    resTotalCashOutlay.textContent = `${prefix}${numFormat.format(totalCashOutlay)}`;
+    if (resTotalFmv) resTotalFmv.textContent = `${prefix}${numFormat.format(totalFmv)}`;
+    if (resStrikeCost) resStrikeCost.textContent = `${prefix}${numFormat.format(totalStrikeCost)}`;
+    if (resPreTaxGain) resPreTaxGain.textContent = `${prefix}${numFormat.format(preTaxGain)}`;
+    if (resTaxDue) resTaxDue.textContent = `${prefix}${numFormat.format(estimatedTaxDue)}`;
+    if (resNetEquity) resNetEquity.textContent = `${prefix}${numFormat.format(netPaperEquity)}`;
+
+    // Update dynamic inquiry link
+    if (btnEsopInquire) {
+      btnEsopInquire.href = `/personal-funding#inquire?facility=esop&options=${options}&outlay=${Math.round(totalCashOutlay)}&currency=${isUSD ? 'USD' : 'SGD'}`;
+    }
+  };
+
+  if (optionsInput && optionsRange) {
+    optionsInput.addEventListener('input', () => {
+      optionsRange.value = optionsInput.value;
+      calculate();
+    });
+    optionsRange.addEventListener('input', () => {
+      optionsInput.value = optionsRange.value;
+      calculate();
+    });
+  }
+
+  [strikeInput, fmvInput].forEach(inp => {
+    if (inp) inp.addEventListener('input', calculate);
+  });
+
+  if (currencySelect) currencySelect.addEventListener('change', calculate);
+
+  if (taxJurisdiction) {
+    taxJurisdiction.addEventListener('change', () => {
+      if (taxJurisdiction.value === 'india' && customTaxRate) {
+        customTaxRate.value = '35.88';
+      }
+      calculate();
+    });
+  }
+
+  if (sgTaxRate) sgTaxRate.addEventListener('change', calculate);
+  if (customTaxRate) {
+    customTaxRate.addEventListener('input', () => {
+      if (customTaxRateDisplay) customTaxRateDisplay.textContent = `${customTaxRate.value}%`;
+      calculate();
+    });
+  }
+
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      if (optionsInput) optionsInput.value = '50000';
+      if (optionsRange) optionsRange.value = '50000';
+      if (strikeInput) strikeInput.value = '1.50';
+      if (fmvInput) fmvInput.value = '12.00';
+      if (currencySelect) currencySelect.value = 'SGD';
+      if (taxJurisdiction) taxJurisdiction.value = 'singapore';
+      if (sgTaxRate) sgTaxRate.value = '22';
+      calculate();
+    });
+  }
+
+  calculate();
+}
+
+function initEligibilityChecker() {
+  const tabStartup = document.getElementById('tabStartupTrack');
+  const tabPersonal = document.getElementById('tabPersonalTrack');
+  const panelStartup = document.getElementById('startupCheckerPanel');
+  const panelPersonal = document.getElementById('personalCheckerPanel');
+
+  const resultBox = document.getElementById('checkerResultBox');
+  const trackLabel = document.getElementById('resultTrackLabel');
+  const headline = document.getElementById('resultStatusHeadline');
+  const scoreDisplay = document.getElementById('resultScoreDisplay');
+  const feedbackList = document.getElementById('resultFeedbackList');
+  const nextStepText = document.getElementById('resultNextStepText');
+  const btnApply = document.getElementById('btnCheckerApply');
+
+  if (!tabStartup || !tabPersonal || !panelStartup || !panelPersonal || !resultBox) return;
+
+  let activeTrack = 'startup'; // 'startup' | 'personal'
+
+  const updateTrackDisplay = () => {
+    if (activeTrack === 'startup') {
+      tabStartup.classList.add('active');
+      tabStartup.setAttribute('aria-pressed', 'true');
+      tabStartup.style.background = 'var(--color-navy)';
+      tabStartup.style.color = '#ffffff';
+
+      tabPersonal.classList.remove('active');
+      tabPersonal.setAttribute('aria-pressed', 'false');
+      tabPersonal.style.background = 'transparent';
+      tabPersonal.style.color = 'var(--color-navy)';
+
+      panelStartup.style.display = 'block';
+      panelPersonal.style.display = 'none';
+      if (trackLabel) trackLabel.textContent = 'Startup Venture Funding Assessment';
+    } else {
+      tabPersonal.classList.add('active');
+      tabPersonal.setAttribute('aria-pressed', 'true');
+      tabPersonal.style.background = 'var(--color-navy)';
+      tabPersonal.style.color = '#ffffff';
+
+      tabStartup.classList.remove('active');
+      tabStartup.setAttribute('aria-pressed', 'false');
+      tabStartup.style.background = 'transparent';
+      tabStartup.style.color = 'var(--color-navy)';
+
+      panelPersonal.style.display = 'block';
+      panelStartup.style.display = 'none';
+      if (trackLabel) trackLabel.textContent = 'Personal Executive Liquidity Assessment';
+    }
+    evaluate();
+  };
+
+  tabStartup.addEventListener('click', () => {
+    activeTrack = 'startup';
+    updateTrackDisplay();
+  });
+
+  tabPersonal.addEventListener('click', () => {
+    activeTrack = 'personal';
+    updateTrackDisplay();
+  });
+
+  const evaluate = () => {
+    if (activeTrack === 'startup') {
+      evaluateStartup();
+    } else {
+      evaluatePersonal();
+    }
+  };
+
+  const evaluateStartup = () => {
+    const stage = document.getElementById('checkStartupStage')?.value || 'seed';
+    const sector = document.getElementById('checkStartupSector')?.value || 'fintech';
+    const jurisdiction = document.getElementById('checkStartupJurisdiction')?.value || 'sg_inc';
+    const traction = document.getElementById('checkStartupTraction')?.value || 'traction_mid';
+    const checkSize = document.getElementById('checkStartupCheck')?.value || 'check_target';
+
+    let score = 0;
+    const bullets = [];
+
+    // Stage weight: 25%
+    if (stage === 'seed') {
+      score += 25;
+      bullets.push('Seed Stage: Direct alignment with our core check deployment mandate.');
+    } else if (stage === 'series_a') {
+      score += 25;
+      bullets.push('Series A Stage: Eligible for lead checks with syndicate reserve allocation.');
+    } else if (stage === 'pre_seed') {
+      score += 20;
+      bullets.push('Pre-Seed Stage: Evaluated on founding team technical depth and prototype IP.');
+    } else {
+      score += 5;
+      bullets.push('Concept Phase: Manthan Capital typically requires a working functional prototype or MVP before commitment.');
+    }
+
+    // Sector weight: 30%
+    if (sector === 'fintech' || sector === 'saas' || sector === 'deeptech') {
+      score += 30;
+      const sectorNames = { fintech: 'FinTech', saas: 'Enterprise SaaS', deeptech: 'Deep Tech & AI' };
+      bullets.push(`High Conviction Sector: ${sectorNames[sector]} matches Manthan Capital\'s primary portfolio focus.`);
+    } else if (sector === 'other_tech') {
+      score += 15;
+      bullets.push('General Tech: Evaluated selectively where asymmetric technical distribution advantages exist.');
+    } else {
+      score = Math.min(score, 20);
+      bullets.push('Mandate Exclusion: Speculative crypto tokens, physical casinos, and heavy manufacturing are outside our mandate.');
+    }
+
+    // Jurisdiction weight: 25%
+    if (jurisdiction === 'sg_inc') {
+      score += 25;
+      bullets.push('Jurisdiction Match: Singapore incorporation provides ideal legal certainty and governance.');
+    } else if (jurisdiction === 'india' || jurisdiction === 'se_asia') {
+      score += 20;
+      bullets.push('Regional Footprint: We support ASEAN and Indian operating companies via Singapore holding structures.');
+    } else {
+      score += 10;
+      bullets.push('International Jurisdiction: May require establishing a Singapore subsidiary or holding company.');
+    }
+
+    // Traction weight: 15%
+    if (traction === 'traction_high' || traction === 'traction_mid') {
+      score += 15;
+      bullets.push('Validated Traction: Proven revenue momentum supports immediate investment committee review.');
+    } else if (traction === 'traction_low') {
+      score += 10;
+      bullets.push('Early Traction: Active pilot engagements and customer validation demonstrate momentum.');
+    } else {
+      score += 5;
+      bullets.push('Pre-Revenue: Requires exceptional technical defensibility and verified customer discovery.');
+    }
+
+    // Check size weight: 5%
+    if (checkSize === 'check_target') {
+      score += 5;
+    } else {
+      score += 2;
+    }
+
+    // Special override logic
+    if (sector === 'excluded') score = 20;
+    if (stage === 'idea') score = Math.min(score, 40);
+
+    renderResult(score, bullets, 'startup');
+  };
+
+  const evaluatePersonal = () => {
+    const persona = document.getElementById('checkPersonalPersona')?.value || 'executive';
+    const asset = document.getElementById('checkPersonalAsset')?.value || 'esop';
+    const aiStatus = document.getElementById('checkPersonalAi')?.value || 'ai_yes';
+    const amount = document.getElementById('checkPersonalAmount')?.value || 'amt_mid';
+    const tenor = document.getElementById('checkPersonalTenor')?.value || 'tenor_bridge';
+
+    let score = 0;
+    const bullets = [];
+
+    // Persona weight: 25%
+    if (persona === 'executive' || persona === 'founder' || persona === 'partner') {
+      score += 25;
+      bullets.push('Professional Standing: Senior corporate executive / founder profile qualifies for institutional terms.');
+    } else if (persona === 'hnwi') {
+      score += 20;
+      bullets.push('High-Net-Worth Profile: Eligible for bespoke private balance sheet structuring.');
+    } else {
+      score += 10;
+      bullets.push('General Professional Profile: Evaluated based on verified cash flow and asset security.');
+    }
+
+    // Collateral / Asset weight: 35%
+    if (asset === 'esop') {
+      score += 35;
+      bullets.push('Target Facility: Eligible for Non-Dilutive ESOP Exercise Financing (up to 100% of strike + tax).');
+    } else if (asset === 'public_stocks') {
+      score += 35;
+      bullets.push('Liquid Collateral: Eligible for equity-backed bridge facility with high LTV (up to 60-70%).');
+    } else if (asset === 'cash_flow') {
+      score += 25;
+      bullets.push('Cash-Flow Backing: Structured against documented recurring executive compensation and distributions.');
+    } else if (asset === 'property') {
+      score += 25;
+      bullets.push('Real Estate Security: Unencumbered property structure provides robust collateral standing.');
+    } else {
+      score += 10;
+      bullets.push('Unsecured Structure: Evaluated selectively on personal net worth and verified annual income.');
+    }
+
+    // AI Status weight: 25%
+    if (aiStatus === 'ai_yes') {
+      score += 25;
+      bullets.push('Accredited Investor: Meets MAS SFA Section 4A criteria (S$2M net personal assets or S$300k annual income).');
+    } else if (aiStatus === 'ai_progress') {
+      score += 15;
+      bullets.push('Approaching AI Criteria: Custom private structuring available under individual assessment.');
+    } else {
+      score += 5;
+      bullets.push('Non-Accredited: Subject to executive cash-flow qualification standards.');
+    }
+
+    // Amount & Tenor weight: 15%
+    if (amount === 'amt_mid' || amount === 'amt_high') {
+      score += 10;
+    } else {
+      score += 8;
+    }
+    if (tenor === 'tenor_bridge' || tenor === 'tenor_structured') {
+      score += 5;
+    }
+
+    renderResult(score, bullets, 'personal');
+  };
+
+  const renderResult = (score, bullets, track) => {
+    if (scoreDisplay) scoreDisplay.textContent = `${score}%`;
+
+    let color = '#166534'; // green
+    let title = 'Strong Institutional Match';
+
+    if (score >= 80) {
+      color = '#166534';
+      title = track === 'startup' ? 'Strong Institutional Match' : 'High Facility Eligibility';
+    } else if (score >= 60) {
+      color = '#b45309'; // amber
+      title = track === 'startup' ? 'Qualified for Preliminary Review' : 'Conditional Facility Match';
+    } else {
+      color = '#991b1b'; // red
+      title = track === 'startup' ? 'Outside Core Venture Thesis' : 'Requires Additional Collateral';
+    }
+
+    if (scoreDisplay) scoreDisplay.style.color = color;
+    if (headline) headline.textContent = title;
+
+    if (feedbackList) {
+      feedbackList.innerHTML = bullets.map(b => `<li style="margin-bottom: 0.4rem;">${b}</li>`).join('');
+    }
+
+    if (nextStepText && btnApply) {
+      if (track === 'startup') {
+        if (score >= 60) {
+          nextStepText.textContent = 'Your profile demonstrates strong alignment with our venture criteria. Submit your pitch deck for expedited screening by our Singapore investment committee.';
+          btnApply.textContent = 'Apply for Venture Funding';
+          btnApply.href = '/startups#apply';
+          btnApply.style.display = 'inline-block';
+        } else {
+          nextStepText.textContent = 'Your current submission criteria fall outside our primary venture mandate. If your technology aligns with an upcoming milestone, you may still contact our team.';
+          btnApply.textContent = 'Contact Investment Team';
+          btnApply.href = '/contact';
+          btnApply.style.display = 'inline-block';
+        }
+      } else {
+        if (score >= 60) {
+          nextStepText.textContent = 'Your executive profile meets our private liquidity criteria. Request a confidential 1-on-1 consultation under Singapore PDPA bilateral non-disclosure.';
+          btnApply.textContent = 'Request Confidential Consultation';
+          btnApply.href = '/personal-funding#inquire';
+          btnApply.style.display = 'inline-block';
+        } else {
+          nextStepText.textContent = 'Additional asset verification or co-signatory structuring may be required. Reach out to our private funding desk for a bespoke confidential assessment.';
+          btnApply.textContent = 'Inquire for Private Consultation';
+          btnApply.href = '/personal-funding#inquire';
+          btnApply.style.display = 'inline-block';
+        }
+      }
+    }
+  };
+
+  const allCheckerInputs = document.querySelectorAll('.checker-input');
+  allCheckerInputs.forEach(input => {
+    input.addEventListener('change', evaluate);
+  });
+
+  updateTrackDisplay();
+}
+
