@@ -1233,7 +1233,7 @@ function initWebMCPTools() {
           strikePrice: { type: 'number', description: 'Grant or strike price per share' },
           fairMarketValue: { type: 'number', description: 'Current fair market value or round share price' },
           taxRatePercent: { type: 'number', description: 'Marginal tax rate percentage (default 22 for Singapore IRAS)' },
-          currency: { type: 'string', enum: ['SGD', 'USD'], description: 'Currency basis' }
+          currency: { type: 'string', enum: ['SGD', 'USD', 'INR'], description: 'Currency basis' }
         },
         required: ['optionsCount', 'strikePrice', 'fairMarketValue']
       },
@@ -1314,13 +1314,30 @@ function initEsopCalculator() {
   const currFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const calculate = () => {
-    const isUSD = currencySelect ? currencySelect.value === 'USD' : false;
-    const prefix = isUSD ? 'US$ ' : 'S$ ';
-    const sym = isUSD ? '$' : 'S$';
+    const currVal = currencySelect ? currencySelect.value : 'SGD';
+    let prefix = 'S$ ';
+    let sym = 'S$';
+    let badge = 'SGD Basis';
+    let locale = 'en-SG';
+
+    if (currVal === 'USD') {
+      prefix = 'US$ ';
+      sym = '$';
+      badge = 'USD Basis';
+      locale = 'en-US';
+    } else if (currVal === 'INR') {
+      prefix = '₹ ';
+      sym = '₹';
+      badge = 'INR Basis';
+      locale = 'en-IN';
+    }
+
+    const numFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+    const currFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     if (strikePrefix) strikePrefix.textContent = sym;
     if (fmvPrefix) fmvPrefix.textContent = sym;
-    if (currencyBadge) currencyBadge.textContent = isUSD ? 'USD Basis' : 'SGD Basis';
+    if (currencyBadge) currencyBadge.textContent = badge;
 
     const options = Math.max(0, parseInt(optionsInput.value, 10) || 0);
     const strike = Math.max(0, parseFloat(strikeInput.value) || 0);
@@ -1372,7 +1389,7 @@ function initEsopCalculator() {
 
     // Update dynamic inquiry link
     if (btnEsopInquire) {
-      btnEsopInquire.href = `/personal-funding#inquire?facility=esop&options=${options}&outlay=${Math.round(totalCashOutlay)}&currency=${isUSD ? 'USD' : 'SGD'}`;
+      btnEsopInquire.href = `/personal-funding#inquire?facility=esop&options=${options}&outlay=${Math.round(totalCashOutlay)}&currency=${currVal}`;
     }
   };
 
@@ -1391,12 +1408,22 @@ function initEsopCalculator() {
     if (inp) inp.addEventListener('input', calculate);
   });
 
-  if (currencySelect) currencySelect.addEventListener('change', calculate);
+  if (currencySelect) {
+    currencySelect.addEventListener('change', () => {
+      if (currencySelect.value === 'INR' && taxJurisdiction && taxJurisdiction.value === 'singapore') {
+        taxJurisdiction.value = 'india';
+      }
+      calculate();
+    });
+  }
 
   if (taxJurisdiction) {
     taxJurisdiction.addEventListener('change', () => {
-      if (taxJurisdiction.value === 'india' && customTaxRate) {
-        customTaxRate.value = '35.88';
+      if (taxJurisdiction.value === 'india') {
+        if (customTaxRate) customTaxRate.value = '35.88';
+        if (currencySelect && currencySelect.value === 'SGD') {
+          currencySelect.value = 'INR';
+        }
       }
       calculate();
     });
