@@ -123,6 +123,7 @@
         </div>
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
           <a href="#esop-calculator" class="btn btn-outline-navy" style="font-size: 0.85rem; padding: 0.5rem 1rem;">ESOP Cost & Tax Calculator</a>
+          <a href="#dilution-simulator" class="btn btn-outline-navy" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Equity Dilution Simulator</a>
           <a href="#eligibility-checker" class="btn btn-outline-navy" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Funding Eligibility Checker</a>
         </div>
       </div>
@@ -309,7 +310,250 @@
       </div>
     </section>
 
-    <!-- Tool 2: Funding Eligibility Checker -->
+    <!-- Tool 2: Multi-Round Startup Equity Dilution Simulator -->
+    <section class="section-dilution-simulator" id="dilution-simulator" aria-labelledby="dilutionTitle" style="padding: 5rem 0; background: #f8fafc; border-top: 1px solid var(--color-border);">
+      <div class="container">
+        <div class="text-center" style="max-width: 840px; margin: 0 auto 3.5rem;">
+          <span class="section-label">Cap Table Architecture</span>
+          <h2 class="section-title" id="dilutionTitle">Multi-Round Startup Equity Dilution Simulator</h2>
+          <p class="section-desc">
+            Model founder ownership, investor shareholding, and ESOP pool evolution from incorporation through Pre-Seed, Seed, and Series A rounds. Real-time visual cap table with valuation projections.
+          </p>
+        </div>
+
+        <!-- Simulator Container Grid -->
+        <div class="calculator-grid" style="display: grid; grid-template-columns: 1fr 1.1fr; gap: 2.5rem; align-items: start;">
+          <!-- Left: Input Controls -->
+          <div class="calc-panel-card" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 2.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-border);">
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy); margin: 0;">Round Parameters</h3>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="dilutionCurrency" style="font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted);">Currency:</label>
+                <select id="dilutionCurrency" style="font-size: 0.85rem; padding: 0.35rem 0.65rem; border: 1px solid var(--color-border); border-radius: 4px; background: #ffffff; color: var(--color-navy); font-weight: 600;">
+                  <option value="USD" selected>USD ($)</option>
+                  <option value="SGD">SGD (S$)</option>
+                  <option value="INR">INR (₹)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Presets -->
+            <div style="margin-bottom: 1.5rem;">
+              <span style="font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">Quick Presets:</span>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button type="button" id="btnPresetStandard" class="btn btn-outline-navy" style="font-size: 0.78rem; padding: 0.35rem 0.7rem; background: #fff;">Dual Founders (50/40/10)</button>
+                <button type="button" id="btnPresetSolo" class="btn btn-outline-navy" style="font-size: 0.78rem; padding: 0.35rem 0.7rem; background: #fff;">Solo Founder (85/15)</button>
+                <button type="button" id="btnPresetGrowth" class="btn btn-outline-navy" style="font-size: 0.78rem; padding: 0.35rem 0.7rem; background: #fff;">3 Founders (35/35/20/10)</button>
+              </div>
+            </div>
+
+            <!-- Step 1: Incorporation Split -->
+            <div style="background: #f1f5f9; border-radius: 6px; padding: 1.25rem; margin-bottom: 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--color-navy); margin: 0;">1. Incorporation Cap Table</h4>
+                <span id="foundingTotalBadge" style="font-size: 0.78rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px; background: #22543d; color: #fff;">Total: 100%</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem;">
+                <div>
+                  <label for="founder1Pct" style="font-size: 0.82rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.25rem;">Founder 1 (%)</label>
+                  <input type="number" id="founder1Pct" min="1" max="99" step="1" value="50" style="width: 100%; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: 600; font-size: 0.95rem;">
+                </div>
+                <div>
+                  <label for="founder2Pct" style="font-size: 0.82rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.25rem;">Founder 2 (%)</label>
+                  <input type="number" id="founder2Pct" min="0" max="99" step="1" value="40" style="width: 100%; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: 600; font-size: 0.95rem;">
+                </div>
+              </div>
+              <div>
+                <label for="initialEsopPct" style="font-size: 0.82rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.25rem;">Initial Unallocated ESOP Pool (%)</label>
+                <input type="number" id="initialEsopPct" min="0" max="30" step="1" value="10" style="width: 100%; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: 600; font-size: 0.95rem;">
+              </div>
+            </div>
+
+            <!-- Step 2: Pre-Seed Round -->
+            <div style="border: 1px solid var(--color-border); border-radius: 6px; padding: 1.25rem; margin-bottom: 1.5rem; background: #fff;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--color-navy); margin: 0;">2. Pre-Seed Round</h4>
+                <span id="preseedDilutionBadge" style="font-size: 0.78rem; font-weight: 600; color: #1e3a5f;">12.5% Dilution</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div>
+                  <label for="preseedRaise" style="font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted); display: block; margin-bottom: 0.25rem;">Capital Raised (<span class="dilutionCurrSym">$</span>)</label>
+                  <input type="number" id="preseedRaise" min="50000" step="50000" value="500000" style="width: 100%; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: 600; font-size: 0.95rem;">
+                </div>
+                <div>
+                  <label for="preseedVal" style="font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted); display: block; margin-bottom: 0.25rem;">Post-Money Val (<span class="dilutionCurrSym">$</span>)</label>
+                  <input type="number" id="preseedVal" min="500000" step="250000" value="4000000" style="width: 100%; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: 600; font-size: 0.95rem;">
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3: Seed Round -->
+            <div style="border: 1px solid var(--color-border); border-radius: 6px; padding: 1.25rem; margin-bottom: 1.5rem; background: #fff;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--color-navy); margin: 0;">3. Seed Round</h4>
+                <span id="seedDilutionBadge" style="font-size: 0.78rem; font-weight: 600; color: #1e3a5f;">16.7% Dilution</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem;">
+                <div>
+                  <label for="seedRaise" style="font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted); display: block; margin-bottom: 0.25rem;">Capital Raised (<span class="dilutionCurrSym">$</span>)</label>
+                  <input type="number" id="seedRaise" min="200000" step="100000" value="2000000" style="width: 100%; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: 600; font-size: 0.95rem;">
+                </div>
+                <div>
+                  <label for="seedVal" style="font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted); display: block; margin-bottom: 0.25rem;">Post-Money Val (<span class="dilutionCurrSym">$</span>)</label>
+                  <input type="number" id="seedVal" min="2000000" step="500000" value="12000000" style="width: 100%; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: 600; font-size: 0.95rem;">
+                </div>
+              </div>
+              <div>
+                <label for="seedPoolExp" style="font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted); display: block; margin-bottom: 0.25rem;">Pre-Money ESOP Expansion (%)</label>
+                <input type="number" id="seedPoolExp" min="0" max="15" step="1" value="5" style="width: 100%; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: 600; font-size: 0.95rem;">
+              </div>
+            </div>
+
+            <!-- Step 4: Series A Round -->
+            <div style="border: 1px solid var(--color-border); border-radius: 6px; padding: 1.25rem; background: #fff;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--color-navy); margin: 0;">4. Series A Round</h4>
+                <span id="seriesADilutionBadge" style="font-size: 0.78rem; font-weight: 600; color: #1e3a5f;">20.0% Dilution</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem;">
+                <div>
+                  <label for="seriesARaise" style="font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted); display: block; margin-bottom: 0.25rem;">Capital Raised (<span class="dilutionCurrSym">$</span>)</label>
+                  <input type="number" id="seriesARaise" min="1000000" step="500000" value="8000000" style="width: 100%; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: 600; font-size: 0.95rem;">
+                </div>
+                <div>
+                  <label for="seriesAVal" style="font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted); display: block; margin-bottom: 0.25rem;">Post-Money Val (<span class="dilutionCurrSym">$</span>)</label>
+                  <input type="number" id="seriesAVal" min="10000000" step="1000000" value="40000000" style="width: 100%; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: 600; font-size: 0.95rem;">
+                </div>
+              </div>
+              <div>
+                <label for="seriesAPoolExp" style="font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted); display: block; margin-bottom: 0.25rem;">Pre-Money ESOP Expansion (%)</label>
+                <input type="number" id="seriesAPoolExp" min="0" max="10" step="1" value="3" style="width: 100%; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: 600; font-size: 0.95rem;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Visual Cap Table & Ownership Evolution -->
+          <div>
+            <!-- Visual Chart Card -->
+            <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 2.25rem; margin-bottom: 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-border);">
+                <div>
+                  <span style="font-size: 0.78rem; font-weight: 700; color: var(--color-gold); text-transform: uppercase; letter-spacing: 0.08em; display: block;">Interactive Cap Table</span>
+                  <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy); margin: 0;">Ownership Evolution Across Rounds</h3>
+                </div>
+                <span id="totalCapitalRaisedBadge" style="font-size: 0.82rem; font-weight: 700; background: var(--color-navy); color: #fff; padding: 0.35rem 0.75rem; border-radius: 4px;">Raised: $10.5M</span>
+              </div>
+
+              <!-- Stacked Visual Ownership Chart -->
+              <div id="dilutionBarsContainer" style="display: grid; gap: 1rem; margin-bottom: 1.75rem;">
+                <!-- Round 0: Incorporation -->
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; color: var(--color-navy); margin-bottom: 0.3rem;">
+                    <span>Incorporation (Day 1)</span>
+                    <span style="color: var(--color-text-muted);">Valuation: Founders' Par</span>
+                  </div>
+                  <div id="barRound0" style="display: flex; height: 26px; border-radius: 4px; overflow: hidden; background: #e2e8f0;"></div>
+                </div>
+
+                <!-- Round 1: Pre-Seed -->
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; color: var(--color-navy); margin-bottom: 0.3rem;">
+                    <span>Post Pre-Seed</span>
+                    <span id="labelValPreSeed" style="color: var(--color-text-muted);">Valuation: $4.00M</span>
+                  </div>
+                  <div id="barRound1" style="display: flex; height: 26px; border-radius: 4px; overflow: hidden; background: #e2e8f0;"></div>
+                </div>
+
+                <!-- Round 2: Seed -->
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; color: var(--color-navy); margin-bottom: 0.3rem;">
+                    <span>Post Seed</span>
+                    <span id="labelValSeed" style="color: var(--color-text-muted);">Valuation: $12.00M</span>
+                  </div>
+                  <div id="barRound2" style="display: flex; height: 26px; border-radius: 4px; overflow: hidden; background: #e2e8f0;"></div>
+                </div>
+
+                <!-- Round 3: Series A -->
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; color: var(--color-navy); margin-bottom: 0.3rem;">
+                    <span>Post Series A</span>
+                    <span id="labelValSeriesA" style="color: var(--color-text-muted);">Valuation: $40.00M</span>
+                  </div>
+                  <div id="barRound3" style="display: flex; height: 26px; border-radius: 4px; overflow: hidden; background: #e2e8f0;"></div>
+                </div>
+              </div>
+
+              <!-- Legend -->
+              <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.78rem; font-weight: 600; padding: 0.75rem; background: #f8fafc; border-radius: 4px; border: 1px solid var(--color-border); margin-bottom: 1.75rem;">
+                <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><span style="width: 12px; height: 12px; border-radius: 2px; background: #0b1d33; display: inline-block;"></span> Founder 1</span>
+                <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><span style="width: 12px; height: 12px; border-radius: 2px; background: #1e3a5f; display: inline-block;"></span> Founder 2</span>
+                <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><span style="width: 12px; height: 12px; border-radius: 2px; background: #b8956a; display: inline-block;"></span> ESOP Pool</span>
+                <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><span style="width: 12px; height: 12px; border-radius: 2px; background: #22543d; display: inline-block;"></span> Pre-Seed</span>
+                <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><span style="width: 12px; height: 12px; border-radius: 2px; background: #0284c7; display: inline-block;"></span> Seed</span>
+                <span style="display: inline-flex; align-items: center; gap: 0.35rem;"><span style="width: 12px; height: 12px; border-radius: 2px; background: #7c3aed; display: inline-block;"></span> Series A</span>
+              </div>
+
+              <!-- Matrix Table -->
+              <div style="overflow-x: auto; margin-bottom: 1.5rem;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+                  <thead>
+                    <tr style="border-bottom: 2px solid var(--color-border); background: #f1f5f9;">
+                      <th style="padding: 0.6rem 0.75rem; font-weight: 700; color: var(--color-navy);">Stakeholder</th>
+                      <th style="padding: 0.6rem 0.75rem; font-weight: 700; color: var(--color-navy); text-align: right;">Day 1</th>
+                      <th style="padding: 0.6rem 0.75rem; font-weight: 700; color: var(--color-navy); text-align: right;">Pre-Seed</th>
+                      <th style="padding: 0.6rem 0.75rem; font-weight: 700; color: var(--color-navy); text-align: right;">Seed</th>
+                      <th style="padding: 0.6rem 0.75rem; font-weight: 700; color: var(--color-navy); text-align: right;">Series A</th>
+                      <th style="padding: 0.6rem 0.75rem; font-weight: 700; color: var(--color-navy); text-align: right;">Series A Value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dilutionTableBody">
+                    <!-- Populated by JavaScript -->
+                  </tbody>
+                  <tfoot>
+                    <tr style="border-top: 2px solid var(--color-border); font-weight: 700; background: #fafafa;">
+                      <td style="padding: 0.6rem 0.75rem; color: var(--color-navy);">Total</td>
+                      <td style="padding: 0.6rem 0.75rem; text-align: right;">100.0%</td>
+                      <td style="padding: 0.6rem 0.75rem; text-align: right;">100.0%</td>
+                      <td style="padding: 0.6rem 0.75rem; text-align: right;">100.0%</td>
+                      <td style="padding: 0.6rem 0.75rem; text-align: right;">100.0%</td>
+                      <td id="tableTotalVal" style="padding: 0.6rem 0.75rem; text-align: right; color: var(--color-gold);">$40,000,000</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <!-- Executive Takeaways Summary Cards -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div style="background: #f8fafc; border: 1px solid var(--color-border); border-radius: 4px; padding: 1rem;">
+                  <span style="font-size: 0.75rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Founder 1 Final Stake</span>
+                  <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.25rem;">
+                    <span id="kpiFounder1Pct" style="font-size: 1.35rem; font-weight: 800; color: var(--color-navy);">26.9%</span>
+                    <span id="kpiFounder1Val" style="font-size: 0.92rem; font-weight: 700; color: var(--color-gold);">$10.76M</span>
+                  </div>
+                </div>
+
+                <div style="background: #f8fafc; border: 1px solid var(--color-border); border-radius: 4px; padding: 1rem;">
+                  <span style="font-size: 0.75rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Total Investor Stake</span>
+                  <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.25rem;">
+                    <span id="kpiTotalInvestorPct" style="font-size: 1.35rem; font-weight: 800; color: #1e3a5f;">43.3%</span>
+                    <span id="kpiTotalInvestorVal" style="font-size: 0.92rem; font-weight: 700; color: var(--color-navy);">$17.33M</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CTA to Pitch -->
+              <div style="text-align: center;">
+                <a href="/startups#pitchForm" class="btn btn-gold" style="display: block; width: 100%; text-align: center; font-weight: 700;">
+                  Apply for Manthan Venture Syndicate Backing →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 3: Funding Eligibility Checker -->
     <section class="section-eligibility-checker" id="eligibility-checker" aria-labelledby="checkerTitle" style="padding: 5rem 0; background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);">
       <div class="container">
         <div class="text-center" style="max-width: 820px; margin: 0 auto 3.5rem;">

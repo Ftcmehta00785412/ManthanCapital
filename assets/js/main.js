@@ -143,6 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeroVideo();
   initWebMCPTools();
   initInteractiveTools();
+  initPortfolioFilters();
 });
 
 /**
@@ -1266,6 +1267,53 @@ function initWebMCPTools() {
         };
       }
     });
+
+    modelContext.registerTool({
+      name: 'calculateStartupDilution',
+      description: 'Model multi-round startup cap table equity dilution across Pre-Seed, Seed, and Series A rounds.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          founder1InitialPercent: { type: 'number', description: 'Initial ownership percentage of Founder 1' },
+          founder2InitialPercent: { type: 'number', description: 'Initial ownership percentage of Founder 2' },
+          esopInitialPercent: { type: 'number', description: 'Initial unallocated ESOP pool percentage' },
+          preseedRaise: { type: 'number', description: 'Capital raised in Pre-Seed round' },
+          preseedPostMoneyVal: { type: 'number', description: 'Post-money valuation at Pre-Seed' },
+          seedRaise: { type: 'number', description: 'Capital raised in Seed round' },
+          seedPostMoneyVal: { type: 'number', description: 'Post-money valuation at Seed' },
+          seriesARaise: { type: 'number', description: 'Capital raised in Series A' },
+          seriesAPostMoneyVal: { type: 'number', description: 'Post-money valuation at Series A' }
+        },
+        required: ['founder1InitialPercent', 'preseedRaise', 'preseedPostMoneyVal', 'seriesAPostMoneyVal']
+      },
+      execute: async (params) => {
+        const f1 = params.founder1InitialPercent || 50;
+        const f2 = params.founder2InitialPercent || 40;
+        const esop = params.esopInitialPercent || 10;
+        const psRaise = params.preseedRaise || 500000;
+        const psVal = params.preseedPostMoneyVal || 4000000;
+        const sRaise = params.seedRaise || 2000000;
+        const sVal = params.seedPostMoneyVal || 12000000;
+        const aRaise = params.seriesARaise || 8000000;
+        const aVal = params.seriesAPostMoneyVal || 40000000;
+
+        const psInvestor = psRaise / psVal;
+        const sInvestor = sRaise / sVal;
+        const aInvestor = aRaise / aVal;
+
+        const postADilution = (1 - psInvestor) * (1 - sInvestor) * (1 - aInvestor);
+        const f1PostA = f1 * postADilution;
+        const f1Value = (f1PostA / 100) * aVal;
+
+        return {
+          founder1SeriesAPercent: Number(f1PostA.toFixed(2)),
+          founder1SeriesAValue: Math.round(f1Value),
+          totalCapitalRaised: psRaise + sRaise + aRaise,
+          seriesAPostMoneyValuation: aVal,
+          manthanNote: 'Manthan Capital syndicates early-stage capital from Pre-Seed to Series A with founder-friendly equity terms.'
+        };
+      }
+    });
   } catch (err) {
     console.debug('WebMCP tool registration notice:', err);
   }
@@ -1276,6 +1324,7 @@ function initWebMCPTools() {
  */
 function initInteractiveTools() {
   initEsopCalculator();
+  initDilutionSimulator();
   initEligibilityChecker();
 }
 
@@ -1449,6 +1498,352 @@ function initEsopCalculator() {
       calculate();
     });
   }
+
+  calculate();
+}
+
+/**
+ * Multi-Round Startup Equity Dilution Simulator
+ */
+function initDilutionSimulator() {
+  const currencySelect = document.getElementById('dilutionCurrency');
+  const founder1Input = document.getElementById('founder1Pct');
+  const founder2Input = document.getElementById('founder2Pct');
+  const initialEsopInput = document.getElementById('initialEsopPct');
+  const foundingTotalBadge = document.getElementById('foundingTotalBadge');
+
+  const preseedRaise = document.getElementById('preseedRaise');
+  const preseedVal = document.getElementById('preseedVal');
+  const preseedBadge = document.getElementById('preseedDilutionBadge');
+
+  const seedRaise = document.getElementById('seedRaise');
+  const seedVal = document.getElementById('seedVal');
+  const seedPoolExp = document.getElementById('seedPoolExp');
+  const seedBadge = document.getElementById('seedDilutionBadge');
+
+  const seriesARaise = document.getElementById('seriesARaise');
+  const seriesAVal = document.getElementById('seriesAVal');
+  const seriesAPoolExp = document.getElementById('seriesAPoolExp');
+  const seriesABadge = document.getElementById('seriesADilutionBadge');
+
+  const totalCapitalBadge = document.getElementById('totalCapitalRaisedBadge');
+  const barRound0 = document.getElementById('barRound0');
+  const barRound1 = document.getElementById('barRound1');
+  const barRound2 = document.getElementById('barRound2');
+  const barRound3 = document.getElementById('barRound3');
+
+  const labelValPreSeed = document.getElementById('labelValPreSeed');
+  const labelValSeed = document.getElementById('labelValSeed');
+  const labelValSeriesA = document.getElementById('labelValSeriesA');
+
+  const tableBody = document.getElementById('dilutionTableBody');
+  const tableTotalVal = document.getElementById('tableTotalVal');
+  const kpiFounder1Pct = document.getElementById('kpiFounder1Pct');
+  const kpiFounder1Val = document.getElementById('kpiFounder1Val');
+  const kpiTotalInvestorPct = document.getElementById('kpiTotalInvestorPct');
+  const kpiTotalInvestorVal = document.getElementById('kpiTotalInvestorVal');
+
+  const btnPresetStandard = document.getElementById('btnPresetStandard');
+  const btnPresetSolo = document.getElementById('btnPresetSolo');
+  const btnPresetGrowth = document.getElementById('btnPresetGrowth');
+
+  if (!founder1Input || !preseedRaise || !barRound0 || !tableBody) return;
+
+  const getFormatters = () => {
+    const curr = currencySelect ? currencySelect.value : 'USD';
+    let sym = '$';
+    let locale = 'en-US';
+    if (curr === 'SGD') {
+      sym = 'S$';
+      locale = 'en-SG';
+    } else if (curr === 'INR') {
+      sym = '₹';
+      locale = 'en-IN';
+    }
+    const fmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+    return { curr, sym, fmt };
+  };
+
+  const formatShort = (amount, sym, curr) => {
+    if (curr === 'INR') {
+      if (amount >= 10000000) {
+        return `${sym}${(amount / 10000000).toFixed(2)} Cr`;
+      }
+      if (amount >= 100000) {
+        return `${sym}${(amount / 100000).toFixed(1)} L`;
+      }
+      return `${sym}${amount.toLocaleString('en-IN')}`;
+    }
+    if (amount >= 1000000) {
+      return `${sym}${(amount / 1000000).toFixed(2)}M`;
+    }
+    if (amount >= 1000) {
+      return `${sym}${(amount / 1000).toFixed(0)}k`;
+    }
+    return `${sym}${amount.toLocaleString('en-US')}`;
+  };
+
+  const calculate = () => {
+    const { curr, sym, fmt } = getFormatters();
+
+    // Update symbol indicators
+    document.querySelectorAll('.dilutionCurrSym').forEach(el => {
+      el.textContent = sym;
+    });
+
+    let f1 = Math.max(parseFloat(founder1Input.value) || 0, 0);
+    let f2 = Math.max(parseFloat(founder2Input.value) || 0, 0);
+    let esop0 = Math.max(parseFloat(initialEsopInput.value) || 0, 0);
+    let totalInitial = f1 + f2 + esop0;
+
+    if (foundingTotalBadge) {
+      foundingTotalBadge.textContent = `Total: ${totalInitial.toFixed(1)}%`;
+      foundingTotalBadge.style.background = Math.abs(totalInitial - 100) < 0.1 ? '#22543d' : '#c53030';
+    }
+
+    // Normalize initial share
+    const norm = totalInitial > 0 ? (100 / totalInitial) : 1;
+    const r0_f1 = f1 * norm;
+    const r0_f2 = f2 * norm;
+    const r0_esop = esop0 * norm;
+    const r0_preseed = 0;
+    const r0_seed = 0;
+    const r0_seriesA = 0;
+
+    // Round 1: Pre-Seed
+    const psRaise = Math.max(parseFloat(preseedRaise.value) || 0, 0);
+    const psVal = Math.max(parseFloat(preseedVal.value) || 1, psRaise);
+    const psInvestorShare = Math.min(psRaise / psVal, 0.95);
+    const psDilutionFactor = 1 - psInvestorShare;
+
+    if (preseedBadge) {
+      preseedBadge.textContent = `${(psInvestorShare * 100).toFixed(1)}% Dilution`;
+    }
+
+    const r1_f1 = r0_f1 * psDilutionFactor;
+    const r1_f2 = r0_f2 * psDilutionFactor;
+    const r1_esop = r0_esop * psDilutionFactor;
+    const r1_preseed = psInvestorShare * 100;
+    const r1_seed = 0;
+    const r1_seriesA = 0;
+
+    // Round 2: Seed
+    const sRaise = Math.max(parseFloat(seedRaise.value) || 0, 0);
+    const sVal = Math.max(parseFloat(seedVal.value) || 1, sRaise);
+    const sPoolExp = Math.max(parseFloat(seedPoolExp.value) || 0, 0) / 100;
+    const sInvestorShare = Math.min(sRaise / sVal, 0.95);
+    const sDilutionFactor = (1 - sPoolExp) * (1 - sInvestorShare);
+
+    if (seedBadge) {
+      seedBadge.textContent = `${(sInvestorShare * 100).toFixed(1)}% Dilution`;
+    }
+
+    const r2_f1 = r1_f1 * sDilutionFactor;
+    const r2_f2 = r1_f2 * sDilutionFactor;
+    const r2_preseed = r1_preseed * sDilutionFactor;
+    const r2_esop = (r1_esop * (1 - sPoolExp) + (sPoolExp * 100)) * (1 - sInvestorShare);
+    const r2_seed = sInvestorShare * 100;
+    const r2_seriesA = 0;
+
+    // Round 3: Series A
+    const aRaise = Math.max(parseFloat(seriesARaise.value) || 0, 0);
+    const aVal = Math.max(parseFloat(seriesAVal.value) || 1, aRaise);
+    const aPoolExp = Math.max(parseFloat(seriesAPoolExp.value) || 0, 0) / 100;
+    const aInvestorShare = Math.min(aRaise / aVal, 0.95);
+    const aDilutionFactor = (1 - aPoolExp) * (1 - aInvestorShare);
+
+    if (seriesABadge) {
+      seriesABadge.textContent = `${(aInvestorShare * 100).toFixed(1)}% Dilution`;
+    }
+
+    const r3_f1 = r2_f1 * aDilutionFactor;
+    const r3_f2 = r2_f2 * aDilutionFactor;
+    const r3_preseed = r2_preseed * aDilutionFactor;
+    const r3_seed = r2_seed * aDilutionFactor;
+    const r3_esop = (r2_esop * (1 - aPoolExp) + (aPoolExp * 100)) * (1 - aInvestorShare);
+    const r3_seriesA = aInvestorShare * 100;
+
+    // Total Capital Raised
+    const totalRaised = psRaise + sRaise + aRaise;
+    if (totalCapitalBadge) {
+      totalCapitalBadge.textContent = `Total Raised: ${formatShort(totalRaised, sym, curr)}`;
+    }
+
+    // Valuation labels
+    if (labelValPreSeed) labelValPreSeed.textContent = `Valuation: ${formatShort(psVal, sym, curr)}`;
+    if (labelValSeed) labelValSeed.textContent = `Valuation: ${formatShort(sVal, sym, curr)}`;
+    if (labelValSeriesA) labelValSeriesA.textContent = `Valuation: ${formatShort(aVal, sym, curr)}`;
+
+    // Stakeholder values at Series A
+    const val_f1 = (r3_f1 / 100) * aVal;
+    const val_f2 = (r3_f2 / 100) * aVal;
+    const val_esop = (r3_esop / 100) * aVal;
+    const val_preseed = (r3_preseed / 100) * aVal;
+    const val_seed = (r3_seed / 100) * aVal;
+    const val_seriesA = (r3_seriesA / 100) * aVal;
+
+    // Update KPI summary cards
+    if (kpiFounder1Pct) kpiFounder1Pct.textContent = `${r3_f1.toFixed(1)}%`;
+    if (kpiFounder1Val) kpiFounder1Val.textContent = formatShort(val_f1, sym, curr);
+
+    const totalInvestorPct = r3_preseed + r3_seed + r3_seriesA;
+    const totalInvestorVal = val_preseed + val_seed + val_seriesA;
+    if (kpiTotalInvestorPct) kpiTotalInvestorPct.textContent = `${totalInvestorPct.toFixed(1)}%`;
+    if (kpiTotalInvestorVal) kpiTotalInvestorVal.textContent = formatShort(totalInvestorVal, sym, curr);
+
+    // Update Stacked Bars
+    const createSegment = (pct, color, label) => {
+      if (pct <= 0.05) return '';
+      const w = pct.toFixed(2);
+      return `<div style="width: ${w}%; background: ${color}; height: 100%; transition: width 0.3s ease; position: relative;" title="${label}: ${pct.toFixed(1)}%"></div>`;
+    };
+
+    if (barRound0) {
+      barRound0.innerHTML =
+        createSegment(r0_f1, '#0b1d33', 'Founder 1') +
+        createSegment(r0_f2, '#1e3a5f', 'Founder 2') +
+        createSegment(r0_esop, '#b8956a', 'ESOP Pool');
+    }
+
+    if (barRound1) {
+      barRound1.innerHTML =
+        createSegment(r1_f1, '#0b1d33', 'Founder 1') +
+        createSegment(r1_f2, '#1e3a5f', 'Founder 2') +
+        createSegment(r1_esop, '#b8956a', 'ESOP Pool') +
+        createSegment(r1_preseed, '#22543d', 'Pre-Seed Investors');
+    }
+
+    if (barRound2) {
+      barRound2.innerHTML =
+        createSegment(r2_f1, '#0b1d33', 'Founder 1') +
+        createSegment(r2_f2, '#1e3a5f', 'Founder 2') +
+        createSegment(r2_esop, '#b8956a', 'ESOP Pool') +
+        createSegment(r2_preseed, '#22543d', 'Pre-Seed Investors') +
+        createSegment(r2_seed, '#0284c7', 'Seed Investors');
+    }
+
+    if (barRound3) {
+      barRound3.innerHTML =
+        createSegment(r3_f1, '#0b1d33', 'Founder 1') +
+        createSegment(r3_f2, '#1e3a5f', 'Founder 2') +
+        createSegment(r3_esop, '#b8956a', 'ESOP Pool') +
+        createSegment(r3_preseed, '#22543d', 'Pre-Seed Investors') +
+        createSegment(r3_seed, '#0284c7', 'Seed Investors') +
+        createSegment(r3_seriesA, '#7c3aed', 'Series A Investors');
+    }
+
+    // Populate Table Matrix
+    const rows = [
+      { name: 'Founder 1', c: '#0b1d33', r0: r0_f1, r1: r1_f1, r2: r2_f1, r3: r3_f1, val: val_f1 },
+      { name: 'Founder 2', c: '#1e3a5f', r0: r0_f2, r1: r1_f2, r2: r2_f2, r3: r3_f2, val: val_f2 },
+      { name: 'ESOP Pool', c: '#b8956a', r0: r0_esop, r1: r1_esop, r2: r2_esop, r3: r3_esop, val: val_esop },
+      { name: 'Pre-Seed Investors', c: '#22543d', r0: 0, r1: r1_preseed, r2: r2_preseed, r3: r3_preseed, val: val_preseed },
+      { name: 'Seed Investors', c: '#0284c7', r0: 0, r1: 0, r2: r2_seed, r3: r3_seed, val: val_seed },
+      { name: 'Series A Investors', c: '#7c3aed', r0: 0, r1: 0, r2: 0, r3: r3_seriesA, val: val_seriesA }
+    ];
+
+    if (tableBody) {
+      tableBody.innerHTML = rows
+        .map(r => {
+          const r0Text = r.r0 > 0 ? `${r.r0.toFixed(1)}%` : '—';
+          const r1Text = r.r1 > 0 ? `${r.r1.toFixed(1)}%` : '—';
+          const r2Text = r.r2 > 0 ? `${r.r2.toFixed(1)}%` : '—';
+          const r3Text = r.r3 > 0 ? `${r.r3.toFixed(1)}%` : '—';
+          const valText = r.val > 0 ? `${sym}${fmt.format(Math.round(r.val))}` : '—';
+          return `
+            <tr style="border-bottom: 1px solid var(--color-border);">
+              <td style="padding: 0.55rem 0.75rem; font-weight: 600; color: var(--color-navy); display: flex; align-items: center; gap: 0.4rem;">
+                <span style="width: 8px; height: 8px; border-radius: 2px; background: ${r.c}; display: inline-block;"></span>
+                ${r.name}
+              </td>
+              <td style="padding: 0.55rem 0.75rem; text-align: right; color: var(--color-text-muted);">${r0Text}</td>
+              <td style="padding: 0.55rem 0.75rem; text-align: right; color: var(--color-text-muted);">${r1Text}</td>
+              <td style="padding: 0.55rem 0.75rem; text-align: right; color: var(--color-text-muted);">${r2Text}</td>
+              <td style="padding: 0.55rem 0.75rem; text-align: right; font-weight: 700; color: var(--color-navy);">${r3Text}</td>
+              <td style="padding: 0.55rem 0.75rem; text-align: right; font-weight: 700; color: var(--color-navy);">${valText}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    if (tableTotalVal) {
+      tableTotalVal.textContent = `${sym}${fmt.format(aVal)}`;
+    }
+  };
+
+  // Preset Handlers
+  if (btnPresetStandard) {
+    btnPresetStandard.addEventListener('click', () => {
+      founder1Input.value = '50';
+      founder2Input.value = '40';
+      initialEsopInput.value = '10';
+      calculate();
+    });
+  }
+
+  if (btnPresetSolo) {
+    btnPresetSolo.addEventListener('click', () => {
+      founder1Input.value = '85';
+      founder2Input.value = '0';
+      initialEsopInput.value = '15';
+      calculate();
+    });
+  }
+
+  if (btnPresetGrowth) {
+    btnPresetGrowth.addEventListener('click', () => {
+      founder1Input.value = '35';
+      founder2Input.value = '35';
+      initialEsopInput.value = '10';
+      calculate();
+    });
+  }
+
+  // Currency Switch
+  if (currencySelect) {
+    currencySelect.addEventListener('change', () => {
+      const c = currencySelect.value;
+      if (c === 'INR') {
+        preseedRaise.value = '40000000'; // 4 Cr
+        preseedVal.value = '320000000'; // 32 Cr
+        seedRaise.value = '160000000'; // 16 Cr
+        seedVal.value = '1000000000'; // 100 Cr
+        seriesARaise.value = '650000000'; // 65 Cr
+        seriesAVal.value = '3250000000'; // 325 Cr
+      } else if (c === 'SGD') {
+        preseedRaise.value = '650000';
+        preseedVal.value = '5500000';
+        seedRaise.value = '2700000';
+        seedVal.value = '16000000';
+        seriesARaise.value = '11000000';
+        seriesAVal.value = '55000000';
+      } else {
+        preseedRaise.value = '500000';
+        preseedVal.value = '4000000';
+        seedRaise.value = '2000000';
+        seedVal.value = '12000000';
+        seriesARaise.value = '8000000';
+        seriesAVal.value = '40000000';
+      }
+      calculate();
+    });
+  }
+
+  // Attach input listeners
+  const allInputs = [
+    founder1Input, founder2Input, initialEsopInput,
+    preseedRaise, preseedVal,
+    seedRaise, seedVal, seedPoolExp,
+    seriesARaise, seriesAVal, seriesAPoolExp
+  ];
+
+  allInputs.forEach(input => {
+    if (input) {
+      input.addEventListener('input', calculate);
+      input.addEventListener('change', calculate);
+    }
+  });
 
   calculate();
 }
@@ -1722,5 +2117,38 @@ function initEligibilityChecker() {
   });
 
   updateTrackDisplay();
+}
+
+/**
+ * 13. Portfolio & Deal Case Studies Filter Interaction
+ */
+function initPortfolioFilters() {
+  const filterBtns = document.querySelectorAll('.portfolio-filter-btn');
+  const cards = document.querySelectorAll('.portfolio-card');
+  if (!filterBtns.length || !cards.length) return;
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => {
+        b.classList.remove('active');
+        b.style.background = '#fff';
+        b.style.color = 'var(--color-navy)';
+      });
+      btn.classList.add('active');
+      btn.style.background = 'var(--color-navy)';
+      btn.style.color = '#fff';
+
+      const filter = btn.getAttribute('data-filter');
+      cards.forEach(card => {
+        const sector = card.getAttribute('data-sector');
+        if (filter === 'all' || sector === filter) {
+          card.style.display = 'flex';
+          card.style.opacity = '1';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
 }
 

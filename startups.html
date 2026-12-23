@@ -113,6 +113,22 @@
       </div>
     </section>
 
+    <!-- Quick Section Anchor Bar -->
+    <section class="startup-anchor-nav" style="background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding: 1.1rem 0;">
+      <div class="container" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+        <div style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: flex; align-items: center; gap: 0.5rem;">
+          <span style="color: var(--color-gold);">◆</span> Jump To:
+        </div>
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+          <a href="#thesis" class="btn btn-outline-navy" style="font-size: 0.82rem; padding: 0.4rem 0.85rem;">Investment Thesis</a>
+          <a href="#portfolio" class="btn btn-outline-navy" style="font-size: 0.82rem; padding: 0.4rem 0.85rem;">Portfolio & Case Studies</a>
+          <a href="#process" class="btn btn-outline-navy" style="font-size: 0.82rem; padding: 0.4rem 0.85rem;">5-Step Diligence</a>
+          <a href="#faq" class="btn btn-outline-navy" style="font-size: 0.82rem; padding: 0.4rem 0.85rem;">Founder FAQs</a>
+          <a href="#pitchForm" class="btn btn-gold" style="font-size: 0.82rem; padding: 0.4rem 0.95rem;">Apply for Funding</a>
+        </div>
+      </div>
+    </section>
+
     <!-- Investment Thesis Section -->
     <section class="section-segments" id="thesis" aria-labelledby="thesisTitle" style="padding-top: 5rem; padding-bottom: 5rem;">
       <div class="container">
@@ -155,6 +171,196 @@
             </p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <!-- Portfolio & Deal Case Studies Showcase -->
+    <section class="section-portfolio" id="portfolio" aria-labelledby="portfolioTitle" style="padding: 5rem 0; background: #ffffff; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);">
+      <div class="container">
+        <div class="text-center" style="max-width: 820px; margin: 0 auto 3.5rem;">
+          <span class="section-label">Track Record & Value Creation</span>
+          <h2 class="section-title" id="portfolioTitle">Portfolio Showcase & Deal Case Studies</h2>
+          <p class="section-desc">
+            Explore how Manthan Capital partners with early-stage founders across Singapore, Southeast Asia, and India. From initial pre-seed checks to cross-border syndication and regulatory scaling.
+          </p>
+
+          <!-- Interactive Sector Filter Controls -->
+          <div style="display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.75rem;">
+            <button type="button" class="portfolio-filter-btn active" data-filter="all" style="padding: 0.45rem 1rem; font-size: 0.85rem; font-weight: 700; border-radius: 4px; border: 1px solid var(--color-navy); background: var(--color-navy); color: #fff; cursor: pointer; transition: all 0.2s;">All Sectors (3)</button>
+            <button type="button" class="portfolio-filter-btn" data-filter="fintech" style="padding: 0.45rem 1rem; font-size: 0.85rem; font-weight: 600; border-radius: 4px; border: 1px solid var(--color-border); background: #fff; color: var(--color-navy); cursor: pointer; transition: all 0.2s;">Financial Technology</button>
+            <button type="button" class="portfolio-filter-btn" data-filter="saas" style="padding: 0.45rem 1rem; font-size: 0.85rem; font-weight: 600; border-radius: 4px; border: 1px solid var(--color-border); background: #fff; color: var(--color-navy); cursor: pointer; transition: all 0.2s;">Enterprise SaaS</button>
+            <button type="button" class="portfolio-filter-btn" data-filter="deeptech" style="padding: 0.45rem 1rem; font-size: 0.85rem; font-weight: 600; border-radius: 4px; border: 1px solid var(--color-border); background: #fff; color: var(--color-navy); cursor: pointer; transition: all 0.2s;">Deep Tech & AI</button>
+          </div>
+        </div>
+
+        <!-- Case Studies Cards Grid -->
+        <div class="portfolio-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; margin-bottom: 3.5rem;">
+          
+          <!-- Case Study 1: FinTech -->
+          <article class="portfolio-card" data-sector="fintech" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: var(--shadow-sm);">
+            <div style="background: #0b1d33; padding: 1.5rem; color: #fff;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <span style="font-size: 0.72rem; font-weight: 700; color: var(--color-gold); text-transform: uppercase; letter-spacing: 0.08em; background: rgba(184,149,106,0.15); padding: 0.25rem 0.5rem; border-radius: 3px;">FinTech • Cross-Border Rails</span>
+                <span style="font-size: 0.78rem; font-weight: 600; background: #22543d; color: #fff; padding: 0.2rem 0.5rem; border-radius: 3px;">Active Portfolio</span>
+              </div>
+              <h3 style="font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 0.35rem;">NexusPay Treasury</h3>
+              <p style="font-size: 0.85rem; color: #cbd5e1; margin: 0;">Instantaneous B2B cross-border treasury settlements for Southeast Asian trading corridors.</p>
+            </div>
+            
+            <div style="padding: 1.75rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <!-- Institutional Metrics Strip -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: #f8fafc; padding: 1rem; border-radius: 4px; border: 1px solid var(--color-border); margin-bottom: 1.25rem;">
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Entry → Current</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-navy); font-weight: 800;">Pre-Seed → Series A</strong>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">ARR Growth</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-gold-dark); font-weight: 800;">18x in 24 Mos</strong>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Annualized GMV</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-navy); font-weight: 800;">$420M+ Processed</strong>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Manthan Role</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-navy); font-weight: 800;">Lead & MAS Advisory</strong>
+                  </div>
+                </div>
+
+                <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.4rem;">The Investment Thesis:</h4>
+                <p style="font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.55; margin-bottom: 1rem;">
+                  Traditional ASEAN trade remittance relied on fragmented T+3 SWIFT networks with 3.8% FX leakage. NexusPay built multi-currency liquidity vaults in Singapore with direct clearing rails.
+                </p>
+
+                <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.4rem;">Manthan Value Creation:</h4>
+                <p style="font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.55; margin-bottom: 0;">
+                  Led the $750k Pre-Seed round, guided MAS regulatory sandbox filings, and co-syndicated their $14M Series A with sovereign venture partners.
+                </p>
+              </div>
+
+              <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--color-border); font-size: 0.78rem; color: var(--color-text-light);">
+                <strong>Co-Investors:</strong> Regional Sovereign Syndicate, Singapore Family Offices
+              </div>
+            </div>
+          </article>
+
+          <!-- Case Study 2: Enterprise SaaS -->
+          <article class="portfolio-card" data-sector="saas" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: var(--shadow-sm);">
+            <div style="background: #162f52; padding: 1.5rem; color: #fff;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <span style="font-size: 0.72rem; font-weight: 700; color: var(--color-gold-light); text-transform: uppercase; letter-spacing: 0.08em; background: rgba(255,255,255,0.12); padding: 0.25rem 0.5rem; border-radius: 3px;">Enterprise SaaS • Compliance</span>
+                <span style="font-size: 0.78rem; font-weight: 600; background: #0284c7; color: #fff; padding: 0.2rem 0.5rem; border-radius: 3px;">Series A Syndicated</span>
+              </div>
+              <h3 style="font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 0.35rem;">Omnistack AI</h3>
+              <p style="font-size: 0.85rem; color: #cbd5e1; margin: 0;">Continuous SOC2, ISO27001, and PDPA compliance automation for cloud-native enterprises.</p>
+            </div>
+            
+            <div style="padding: 1.75rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <!-- Institutional Metrics Strip -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: #f8fafc; padding: 1rem; border-radius: 4px; border: 1px solid var(--color-border); margin-bottom: 1.25rem;">
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Entry → Current</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-navy); font-weight: 800;">Seed → Series A</strong>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Client Base</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-gold-dark); font-weight: 800;">140+ Enterprises</strong>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Net Retention</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-navy); font-weight: 800;">118% NRR</strong>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Global Expansion</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-navy); font-weight: 800;">Singapore & US</strong>
+                  </div>
+                </div>
+
+                <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.4rem;">The Investment Thesis:</h4>
+                <p style="font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.55; margin-bottom: 1rem;">
+                  Enterprise software sales require rigorous proof of institutional compliance. Omnistack automated audit artifact creation using deterministic verification agents.
+                </p>
+
+                <!-- Founder Quote -->
+                <blockquote style="margin: 0; padding: 0.75rem 1rem; background: #fafafa; border-left: 3px solid var(--color-gold); font-size: 0.82rem; font-style: italic; color: var(--color-navy); line-height: 1.5;">
+                  "Manthan Capital was our first institutional term sheet. Their Singapore corporate structuring and immediate intro to 6 enterprise pilots accelerated our US expansion by 12 months."
+                  <span style="display: block; margin-top: 0.35rem; font-style: normal; font-weight: 700; color: var(--color-text-muted); font-size: 0.75rem;">— Sean Tan, Co-Founder & CEO</span>
+                </blockquote>
+              </div>
+
+              <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--color-border); font-size: 0.78rem; color: var(--color-text-light);">
+                <strong>Co-Investors:</strong> Silicon Valley Cloud Syndicate, Tier-1 Venture Angels
+              </div>
+            </div>
+          </article>
+
+          <!-- Case Study 3: Deep Tech / AI -->
+          <article class="portfolio-card" data-sector="deeptech" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: var(--shadow-sm);">
+            <div style="background: #0f243d; padding: 1.5rem; color: #fff;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <span style="font-size: 0.72rem; font-weight: 700; color: var(--color-gold); text-transform: uppercase; letter-spacing: 0.08em; background: rgba(184,149,106,0.15); padding: 0.25rem 0.5rem; border-radius: 3px;">Deep Tech • Cryptography</span>
+                <span style="font-size: 0.78rem; font-weight: 600; background: #7c3aed; color: #fff; padding: 0.2rem 0.5rem; border-radius: 3px;">Proprietary IP</span>
+              </div>
+              <h3 style="font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 0.35rem;">NeuralEdge Quantum</h3>
+              <p style="font-size: 0.85rem; color: #cbd5e1; margin: 0;">Post-quantum cryptographic acceleration chips and on-premise edge neural processing units.</p>
+            </div>
+            
+            <div style="padding: 1.75rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <!-- Institutional Metrics Strip -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: #f8fafc; padding: 1rem; border-radius: 4px; border: 1px solid var(--color-border); margin-bottom: 1.25rem;">
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Entry Facility</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-navy); font-weight: 800;">$2.5M Seed SAFE</strong>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Granted IP</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-gold-dark); font-weight: 800;">4 Global Patents</strong>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Power Reduction</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-navy); font-weight: 800;">85% Wattage Drop</strong>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.72rem; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Valuation Uplift</span>
+                    <strong style="display: block; font-size: 0.92rem; color: var(--color-navy); font-weight: 800;">3.4x in 14 Months</strong>
+                  </div>
+                </div>
+
+                <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.4rem;">The Investment Thesis:</h4>
+                <p style="font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.55; margin-bottom: 1rem;">
+                  Critical infrastructure and defense systems face imminent vulnerability to quantum decryptions. NeuralEdge engineered ASIC architecture with lattice-based encryption engines.
+                </p>
+
+                <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.4rem;">Manthan Value Creation:</h4>
+                <p style="font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.55; margin-bottom: 0;">
+                  Structured custom convertible SAFE note with pro-rata participation rights and facilitated pilot deployment with regional telecommunications conglomerates.
+                </p>
+              </div>
+
+              <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--color-border); font-size: 0.78rem; color: var(--color-text-light);">
+                <strong>Co-Investors:</strong> Deep Tech Syndicate, Strategic Semiconductor Corporate VC
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Co-Investment Network Trust Strip -->
+        <div style="background: #f8fafc; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem;">
+          <div>
+            <span style="font-size: 0.75rem; font-weight: 700; color: var(--color-gold); text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 0.25rem;">Institutional Syndication</span>
+            <h4 style="font-size: 1.1rem; font-weight: 800; color: var(--color-navy); margin: 0;">Partnering With Leading Global & Regional Co-Investors</h4>
+            <p style="font-size: 0.85rem; color: var(--color-text-muted); margin: 0.25rem 0 0;">We syndicate check sizes from $250k to $3M alongside sovereign wealth funds and cross-border family offices.</p>
+          </div>
+          <div>
+            <a href="#pitchForm" class="btn btn-navy" style="white-space: nowrap;">Submit Your Pitch Deck →</a>
+          </div>
+        </div>
+
       </div>
     </section>
 
