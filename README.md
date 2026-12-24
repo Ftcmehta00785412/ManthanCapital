@@ -139,50 +139,30 @@ Log in to your DNS registrar (e.g., Cloudflare, Namecheap, GoDaddy, Singtel, or 
 
 ---
 
-## 📨 Connecting Live Form Endpoints (Formspree)
+## 📨 Connecting Live Form Endpoints (Free Google Sheets & Email Webhook)
 
-All form destinations are configured in one place — the top of
-`assets/js/main.js`. While the endpoint URLs still contain `placeholder`, every
-form runs in a safe **simulation mode** (no data leaves the browser).
+All form submissions (Startup Pitches, Personal Funding Requests, General Inquiries) are routed to your free Google Sheets & Email backend via `SHEET_ENDPOINT_URL` configured in `assets/js/main.js`.
 
-### Global endpoint (all forms)
+### 100% Free Serverless Setup (< 2 Minutes)
 
-```js
-const FORMS_ENDPOINT = {
-  url: 'https://formspree.io/f/placeholder',
-  supportsFileUploads: false
-};
-```
+A complete, production-ready script is included in `google-apps-script-backend.js`:
 
-### Option A — a separate endpoint per department (recommended)
+1. **Create Google Sheet:** Open [sheets.new](https://sheets.new) and name it `Manthan Capital Inquiries`.
+2. **Open Script Editor:** Click **Extensions** → **Apps Script**.
+3. **Paste Backend Code:** Copy the full contents of `google-apps-script-backend.js`, paste it into `Code.gs`, and click **Save** (💾).
+4. **Deploy Web App:**
+   - Click **Deploy** → **New deployment**.
+   - Select type: **Web app**.
+   - Execute as: **Me** (your Google account).
+   - Who has access: **Anyone** (allows website forms to submit).
+   - Click **Deploy** and copy the generated Web App URL (ends in `/exec`).
+5. **Update Endpoint:** Paste your URL into `SHEET_ENDPOINT_URL` at the top of `assets/js/main.js`.
 
-The contact form routes on the **Department** dropdown. Give each department its
-own Formspree form and paste the IDs in `DEPARTMENT_ENDPOINTS`:
-
-```js
-const DEPARTMENT_ENDPOINTS = {
-  ventures: { url: 'https://formspree.io/f/xyzabcop', email: 'ventures@manthanworld.com', supportsFileUploads: false },
-  private:  { url: 'https://formspree.io/f/yourdefg', email: 'private@manthanworld.com',  supportsFileUploads: false },
-  partners: { url: 'https://formspree.io/f/yourhijk', email: 'partners@manthanworld.com', supportsFileUploads: false },
-  privacy:  { url: 'https://formspree.io/f/yourlmno', email: 'privacy@manthanworld.com',  supportsFileUploads: false }
-};
-```
-
-The `data-dept` value on each `<option>` in `contact.html` must match the key
-here. The selected department's email is also sent as the `department_email`
-field, so a single inbox can still split submissions if you prefer.
-
-### Option B — one Apps Script endpoint that routes on the dropdown
-
-```js
-const APPS_SCRIPT_ROUTING_ENDPOINT = {
-  url: 'https://script.google.com/macros/s/XXXXXXXX/exec',
-  supportsFileUploads: false
-};
-```
-
-The script reads the `department` and `department_email` fields from the
-payload and forwards each submission to the right inbox.
+### What This Provides:
+- **Automatic Categorization:** Incoming submissions are sorted into dedicated tabs (`Startup Pitches`, `Personal Funding`, `Contact Inquiries`).
+- **Instant Email Alerts:** Form submissions trigger free email alerts to `ventures@manthanworld.com` or `private@manthanworld.com`.
+- **PDF Upload Handling:** Pitch deck PDFs uploaded through the portal are automatically converted and saved to a `Manthan Capital Pitch Decks` Google Drive folder with viewable links.
+- **Zero Third-Party Cost:** Uses only native Google Workspace / free Gmail quotas.
 
 ### File uploads vs. the pitch deck link
 
