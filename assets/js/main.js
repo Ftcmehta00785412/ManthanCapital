@@ -24,8 +24,8 @@ const FREE = 'gmail.com yahoo.com hotmail.com outlook.com aol.com icloud.com pro
  * If the files are missing the hero simply keeps its navy background.
  */
 const HERO_VIDEO = {
-  src: '/assets/video/marina-bay-hero.mp4',
-  poster: '/assets/video/marina-bay-poster.jpg'
+  src: null, // Looping MP4 is optional; set to '/assets/video/marina-bay-hero.mp4' once uploaded
+  poster: '/assets/video/marina-bay-poster.webp'
 };
 
 /**
@@ -1075,7 +1075,7 @@ function initHeroVideo() {
   const loadVideo = () => {
     if (sourceApplied) return;
 
-    if (!shouldPlayVideo()) {
+    if (!HERO_VIDEO.src || !shouldPlayVideo()) {
       // Keep the poster as the static background; nothing is downloaded.
       setToggleState(false);
       if (toggleBtn) toggleBtn.hidden = true;

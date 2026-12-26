@@ -81,7 +81,7 @@
     <div class="container nav-container">
       <nav class="navbar" aria-label="Main Navigation">
         <a href="/" class="logo-link">
-          <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="nav-logo">
+          <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="nav-logo" width="310" height="64">
         </a>
 
         <!-- Mobile Hamburger Toggle -->
@@ -124,6 +124,7 @@
         </div>
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
           <a href="#esop-calculator" class="btn btn-outline-navy" style="font-size: 0.85rem; padding: 0.5rem 1rem;">ESOP Cost & Tax Calculator</a>
+          <a href="#facility-calculator" class="btn btn-outline-navy" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Facility & Prepayment Simulator</a>
           <a href="#dilution-simulator" class="btn btn-outline-navy" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Equity Dilution Simulator</a>
           <a href="#eligibility-checker" class="btn btn-outline-navy" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Funding Eligibility Checker</a>
         </div>
@@ -305,6 +306,205 @@
 
             <a href="/personal-funding#inquire" id="btnEsopInquire" class="btn btn-gold" style="display: block; text-align: center; width: 100%;">
               Inquire for ESOP Exercise Financing
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool: Facility Repayment & Prepayment Simulator (Monthly Interest-Only) -->
+    <section class="section-facility-calculator" id="facility-calculator" aria-labelledby="facilityCalcTitle" style="padding: 5rem 0; background: #ffffff; border-top: 1px solid var(--color-border);">
+      <div class="container">
+        <div class="text-center" style="max-width: 820px; margin: 0 auto 3.5rem;">
+          <span class="section-label">Executive Liquidity Architecture</span>
+          <h2 class="section-title" id="facilityCalcTitle">Facility Repayment & Prepayment Simulator</h2>
+          <p class="section-desc">
+            Model Manthan Capital's monthly interest-only facility. Service only accrued interest each month, settle principal at tenure completion, or simulate prepayments anytime during the term to immediately reduce subsequent monthly interest on your remaining principal balance.
+          </p>
+        </div>
+
+        <div class="calculator-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start;">
+          <!-- Left Column: Inputs -->
+          <div class="calc-panel-card" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 2.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-border);">
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy); margin: 0;">1. Facility Parameters</h3>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="facCurrencySelect" style="font-size: 0.85rem; color: var(--color-text-muted); font-weight: 600;">Currency:</label>
+                <select id="facCurrencySelect" class="form-control" style="padding: 0.25rem 0.65rem; font-size: 0.85rem; width: auto; height: auto;">
+                  <option value="SGD" selected>SGD ($)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="INR">INR (₹)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Principal Amount -->
+            <div class="form-group" style="margin-bottom: 1.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                <label for="facPrincipalInput" class="form-label" style="margin-bottom: 0;">Principal Facility Amount</label>
+                <span id="facPrincipalDisplay" style="font-weight: 700; color: var(--color-navy); font-size: 1.05rem;">SGD 200,000</span>
+              </div>
+              <input type="range" id="facPrincipalRange" min="50000" max="2000000" step="10000" value="200000" class="calc-slider" style="width: 100%; accent-color: var(--color-gold);">
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.25rem;">
+                <span>50,000</span>
+                <span>500,000</span>
+                <span>1,000,000</span>
+                <span>2,000,000+</span>
+              </div>
+              <input type="number" id="facPrincipalInput" value="200000" step="5000" min="50000" class="form-control" style="margin-top: 0.5rem; font-size: 0.95rem;">
+            </div>
+
+            <!-- Annual Interest Rate -->
+            <div class="form-group" style="margin-bottom: 1.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                <label for="facInterestRateInput" class="form-label" style="margin-bottom: 0;">Annual Interest Rate (% p.a.)</label>
+                <span id="facInterestRateDisplay" style="font-weight: 700; color: var(--color-gold-dark); font-size: 1.05rem;">8.50%</span>
+              </div>
+              <input type="range" id="facInterestRateRange" min="5.0" max="18.0" step="0.25" value="8.5" class="calc-slider" style="width: 100%; accent-color: var(--color-gold);">
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.25rem;">
+                <span>5.0% (Prime Tier)</span>
+                <span>10.0%</span>
+                <span>18.0% (Structured Bridge)</span>
+              </div>
+            </div>
+
+            <!-- Facility Tenor -->
+            <div class="form-group" style="margin-bottom: 2rem;">
+              <label for="facTenorSelect" class="form-label">Agreed Facility Tenor</label>
+              <select id="facTenorSelect" class="form-control">
+                <option value="6">6 Months (Short-Term Liquidity)</option>
+                <option value="12" selected>12 Months (Standard Executive Tenor)</option>
+                <option value="18">18 Months (Bridging Cycle)</option>
+                <option value="24">24 Months (Medium-Term Facility)</option>
+                <option value="36">36 Months (Extended Executive Facility)</option>
+              </select>
+            </div>
+
+            <!-- 2. Prepayment Simulation Section -->
+            <div style="background: #f8fafc; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 1.5rem; margin-top: 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <div style="font-weight: 700; color: var(--color-navy); font-size: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                  <span>⚡</span> 2. Simulate Prepayment Anytime
+                </div>
+                <label style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--color-navy);">
+                  <input type="checkbox" id="facPrepayToggle" checked style="accent-color: var(--color-gold); width: 16px; height: 16px;">
+                  Enable Prepayment
+                </label>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.5; margin-bottom: 1rem;">
+                Prepay any portion of principal anytime without penalty. The prepayment immediately reduces your outstanding balance and lowers subsequent monthly interest payments.
+              </p>
+
+              <div id="facPrepayControls">
+                <!-- Prepayment Month -->
+                <div class="form-group" style="margin-bottom: 1rem;">
+                  <label for="facPrepayMonthSelect" class="form-label" style="font-size: 0.85rem;">Timing of Prepayment</label>
+                  <select id="facPrepayMonthSelect" class="form-control" style="font-size: 0.9rem;">
+                    <!-- Populated dynamically based on tenor -->
+                  </select>
+                </div>
+
+                <!-- Prepayment Amount -->
+                <div class="form-group" style="margin-bottom: 0;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                    <label for="facPrepayAmountInput" class="form-label" style="font-size: 0.85rem; margin-bottom: 0;">Prepayment Principal Amount</label>
+                    <span id="facPrepayAmountDisplay" style="font-weight: 700; color: var(--color-navy); font-size: 0.95rem;">SGD 50,000</span>
+                  </div>
+                  <input type="range" id="facPrepayAmountRange" min="10000" max="150000" step="5000" value="50000" class="calc-slider" style="width: 100%; accent-color: var(--color-gold);">
+                  <input type="number" id="facPrepayAmountInput" value="50000" step="5000" min="5000" class="form-control" style="margin-top: 0.5rem; font-size: 0.9rem;">
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="btnResetFacilityCalc" class="btn btn-outline-navy" style="width: 100%; margin-top: 1.5rem; font-size: 0.85rem; padding: 0.65rem;">
+              ↺ Reset Calculator Parameters
+            </button>
+          </div>
+
+          <!-- Right Column: Results & Interactive Breakdown -->
+          <div class="calc-summary-panel" style="background: var(--color-navy); color: #ffffff; border-radius: var(--radius-sm); padding: 2.25rem; box-shadow: var(--shadow-lg);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.12);">
+              <div>
+                <span class="uen-badge" style="background: rgba(184,149,106,0.2); border-color: var(--color-gold); color: var(--color-gold-light); font-size: 0.75rem;">
+                  Monthly Interest-Only Model
+                </span>
+                <h3 style="font-size: 1.25rem; font-weight: 700; color: #ffffff; margin-top: 0.5rem;">Repayment Economics</h3>
+              </div>
+              <span id="facSummaryCurrencyBadge" style="font-size: 0.85rem; color: var(--color-gold-light); font-weight: 600;">SGD</span>
+            </div>
+
+            <!-- Big Stat 1: Initial Monthly Interest Due -->
+            <div style="background: rgba(255,255,255,0.05); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.08); margin-bottom: 1rem;">
+              <span style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: #a8bcd4;">Initial Monthly Interest (Interest-Only)</span>
+              <div id="facInitialMonthlyDisplay" style="font-size: 2rem; font-weight: 800; color: #ffffff; margin: 0.35rem 0 0.2rem;">
+                SGD 1,416.67 <span style="font-size: 1rem; font-weight: 400; color: #a8bcd4;">/ mo</span>
+              </div>
+              <p style="font-size: 0.78rem; color: #a8bcd4; margin: 0;">
+                Service only interest monthly. Zero principal amortization required during the term.
+              </p>
+            </div>
+
+            <!-- Big Stat 2: Revised Monthly Interest After Prepayment -->
+            <div id="facRevisedCard" style="background: rgba(184,149,106,0.12); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid rgba(184,149,106,0.3); margin-bottom: 1.5rem;">
+              <span style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--color-gold-light);">Subsequent Monthly Interest (Post-Prepayment)</span>
+              <div id="facRevisedMonthlyDisplay" style="font-size: 2rem; font-weight: 800; color: var(--color-gold-light); margin: 0.35rem 0 0.2rem;">
+                SGD 1,062.50 <span style="font-size: 1rem; font-weight: 400; color: rgba(255,255,255,0.7);">/ mo</span>
+              </div>
+              <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem; font-size: 0.82rem;">
+                <span style="color: #68d391; font-weight: 600;">↓ <span id="facMonthlySavedDisplay">SGD 354.17</span> saved/mo</span>
+                <span style="color: #ffffff; opacity: 0.85;">Total Interest Saved: <strong id="facTotalSavedDisplay" style="color: #68d391;">SGD 2,833.33</strong></span>
+              </div>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+              <div style="background: rgba(255,255,255,0.04); padding: 1rem; border-radius: var(--radius-sm);">
+                <span style="font-size: 0.75rem; color: #a8bcd4; text-transform: uppercase;">Principal at Completion</span>
+                <div id="facFinalPrincipalDisplay" style="font-size: 1.15rem; font-weight: 700; color: #ffffff; margin-top: 0.25rem;">
+                  SGD 150,000
+                </div>
+                <span id="facPrincipalNote" style="font-size: 0.72rem; color: #a8bcd4;">Bullet settlement at month end</span>
+              </div>
+              <div style="background: rgba(255,255,255,0.04); padding: 1rem; border-radius: var(--radius-sm);">
+                <span style="font-size: 0.75rem; color: #a8bcd4; text-transform: uppercase;">Total Interest Paid</span>
+                <div id="facTotalInterestDisplay" style="font-size: 1.15rem; font-weight: 700; color: #ffffff; margin-top: 0.25rem;">
+                  SGD 14,166.67
+                </div>
+                <span id="facInterestNote" style="font-size: 0.72rem; color: #a8bcd4;">Across total facility tenor</span>
+              </div>
+            </div>
+
+            <!-- Interactive Month-by-Month Amortization Schedule Table -->
+            <div style="margin-bottom: 1.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+                <span style="font-size: 0.85rem; font-weight: 600; color: #ffffff;">Monthly Cash Flow Schedule</span>
+                <button type="button" id="btnToggleFacSchedule" style="background: transparent; border: none; color: var(--color-gold-light); font-size: 0.8rem; cursor: pointer; text-decoration: underline;">
+                  View Full Schedule (▾)
+                </button>
+              </div>
+              <div id="facScheduleWrapper" style="max-height: 220px; overflow-y: auto; background: rgba(0,0,0,0.25); border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.08); font-size: 0.78rem;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                  <thead style="background: rgba(255,255,255,0.08); position: sticky; top: 0;">
+                    <tr>
+                      <th style="padding: 0.5rem 0.65rem; color: #a8bcd4;">Mo</th>
+                      <th style="padding: 0.5rem 0.65rem; color: #a8bcd4;">Start Balance</th>
+                      <th style="padding: 0.5rem 0.65rem; color: #a8bcd4;">Interest Due</th>
+                      <th style="padding: 0.5rem 0.65rem; color: #a8bcd4;">Prepayment</th>
+                      <th style="padding: 0.5rem 0.65rem; color: #a8bcd4;">End Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="facScheduleBody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- CTA -->
+            <a href="/personal-funding#inquire" class="btn btn-gold" style="display: block; width: 100%; text-align: center; font-weight: 700; padding: 0.9rem;">
+              Request Custom Interest-Only Term Sheet →
             </a>
           </div>
         </div>
@@ -784,7 +984,7 @@
           <!-- Col 1: Brand & Overview -->
           <div>
             <a href="/" class="footer-brand-link">
-              <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="footer-logo">
+              <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="footer-logo" width="310" height="64">
             </a>
             <p class="footer-firm-desc">
               Institutional investment firm incorporated in Singapore, bridging institutional venture capital for scaling technology companies with bespoke private liquidity facilities.
@@ -844,7 +1044,7 @@
           <strong>Institutional Notice & Regulatory Disclaimer:</strong> Nothing on this website constitutes financial advice, an offer to sell, or a solicitation of an offer to buy any securities, financial instruments, investments, or personal loan products. Manthan Capital PTE does not provide retail advisory services. All investments involve substantial risk of loss. Personal funding solutions are subject to credit approval, institutional eligibility criteria, and final contractual documentation under applicable Singapore regulations.
         </p>
 
-        <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="footer-logo">
+        <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="footer-logo" width="310" height="64">
 
         <div class="footer-bottom-row">
           <div>

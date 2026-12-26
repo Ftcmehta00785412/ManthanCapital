@@ -21,6 +21,7 @@ export default {
 
     // 3. Clone response headers and enforce 6/6 security headers
     const newHeaders = new Headers(response.headers);
+    newHeaders.set('Access-Control-Allow-Origin', '*');
     newHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
     newHeaders.set('X-Content-Type-Options', 'nosniff');
     newHeaders.set('X-Frame-Options', 'SAMEORIGIN');
@@ -28,7 +29,7 @@ export default {
     newHeaders.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
     newHeaders.set(
       'Content-Security-Policy',
-      "default-src 'self'; script-src 'self' 'unsafe-inline' https://api.ipify.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; media-src 'self' https: data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://formspree.io; frame-ancestors 'self' https://*.run.app https://*.google.com https://*.googleusercontent.com; base-uri 'self'; form-action 'self' https://script.google.com https://formspree.io;"
+      "default-src 'self'; script-src 'self' 'unsafe-inline' https://api.ipify.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https: blob:; media-src 'self' https: data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://formspree.io; frame-ancestors 'self' https://*.run.app https://*.google.com https://*.googleusercontent.com; base-uri 'self'; form-action 'self' https://script.google.com https://formspree.io;"
     );
     newHeaders.set('Link', '</assets/css/style.css>; rel=preload; as=style, </assets/fonts/inter-latin.woff2>; rel=preload; as=font; type=font/woff2; crossorigin, </assets/images/logo-light.svg>; rel=preload; as=image; type=image/svg+xml');
 

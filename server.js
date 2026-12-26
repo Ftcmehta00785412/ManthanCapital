@@ -10,6 +10,7 @@ const PORT = process.env.PORT || 3000;
 
 // Global Security Headers (6/6 compliance: HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy)
 app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -17,7 +18,7 @@ app.use((req, res, next) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline' https://api.ipify.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; media-src 'self' https: data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://formspree.io; frame-ancestors 'self' https://*.run.app https://*.google.com https://*.googleusercontent.com; base-uri 'self'; form-action 'self' https://script.google.com https://formspree.io;"
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://api.ipify.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https: blob:; media-src 'self' https: data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://formspree.io; frame-ancestors 'self' https://*.run.app https://*.google.com https://*.googleusercontent.com; base-uri 'self'; form-action 'self' https://script.google.com https://formspree.io;"
   );
   res.setHeader(
     'Link',
@@ -51,7 +52,8 @@ const VIDEO_MIME_TYPES = {
   '.ogv': 'video/ogg',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
-  '.png': 'image/png'
+  '.png': 'image/png',
+  '.webp': 'image/webp'
 };
 
 app.use('/assets/video', express.static(path.join(__dirname, 'assets', 'video'), {

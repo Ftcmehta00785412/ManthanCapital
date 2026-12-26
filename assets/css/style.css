@@ -183,12 +183,14 @@ textarea:focus:not(:focus-visible),
 .nav-logo {
   height: 40px;
   width: auto;
+  aspect-ratio: 310 / 64;
   display: block;
 }
 
 .footer-logo {
   height: 50px;
   width: auto;
+  aspect-ratio: 310 / 64;
   display: block;
   margin: 0 auto 20px auto;
 }

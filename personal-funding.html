@@ -80,7 +80,7 @@
     <div class="container nav-container">
       <nav class="navbar" aria-label="Main Navigation">
         <a href="/" class="logo-link">
-          <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="nav-logo">
+          <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="nav-logo" width="310" height="64">
         </a>
 
         <!-- Mobile Hamburger Toggle -->
@@ -157,9 +157,9 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
               </svg>
             </div>
-            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.65rem;">Bespoke Repayment Horizon</h3>
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-navy); margin-bottom: 0.65rem;">Monthly Interest-Only & Prepayment</h3>
             <p style="font-size: 0.93rem; color: var(--color-text-muted); line-height: 1.6;">
-              Custom bullet, balloon, or milestone-linked repayment schedules synchronized with executive bonus cycles, secondary liquidity windows, or exit events.
+              Pay only interest monthly to preserve cash flow. Full principal is payable at tenure completion or through prepayments anytime without penalty, immediately reducing subsequent interest on the remaining principal balance.
             </p>
           </div>
         </div>
@@ -300,7 +300,31 @@
             </div>
           </div>
 
-          <!-- FAQ Item 5: Required Documents -->
+          <!-- FAQ Item 5: Repayment Structure (Monthly Interest-Only & Prepayment) -->
+          <div class="faq-item">
+            <button class="faq-button" id="faq-btn-repay" aria-expanded="false" aria-controls="faq-ans-repay">
+              <span>How does the Monthly Interest-Only & Principal Prepayment structure work?</span>
+              <svg class="faq-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="faq-answer" id="faq-ans-repay" role="region" aria-labelledby="faq-btn-repay">
+              <p>
+                Our private facilities are structured to optimize executive liquidity and minimize ongoing cash outlay:
+              </p>
+              <ul style="margin: 0.75rem 0 0.75rem 1.25rem; list-style-type: disc; color: var(--color-text-muted);">
+                <li><strong>Monthly Interest-Only Servicing:</strong> During the active tenure of the facility, you are only required to pay the monthly interest component on the outstanding balance. There is zero compulsory principal amortization during the term.</li>
+                <li><strong>Principal Due at Tenure Completion:</strong> 100% of the loan principal is payable upon the completion of the agreed tenure (bullet settlement).</li>
+                <li><strong>Prepayment Anytime Without Penalty:</strong> Borrowers may make partial or full principal prepayments at any time throughout the tenure with zero early prepayment penalties or exit fees.</li>
+                <li><strong>Dynamic Interest Reduction on Balance:</strong> Any principal prepayment immediately reduces your outstanding loan balance, which automatically scales down the monthly interest payable for all remaining months.</li>
+              </ul>
+              <p>
+                You can model your exact interest servicing and prepayment savings on our <a href="/tools#facility-calculator" style="color: var(--color-gold); font-weight: 600; text-decoration: underline;">Interactive Facility Repayment & Prepayment Simulator</a>.
+              </p>
+            </div>
+          </div>
+
+          <!-- FAQ Item 6: Required Documents -->
           <div class="faq-item">
             <button class="faq-button" id="faq-btn-5" aria-expanded="false" aria-controls="faq-ans-5">
               <span>What documents are required during Stage 2 Consultation & KYC?</span>
@@ -469,6 +493,19 @@
                 </select>
               </div>
 
+              <!-- Repayment Structure Preference -->
+              <div class="form-group">
+                <label for="repaymentPreference" class="form-label">
+                  Repayment Preference <span class="required-asterisk">*</span>
+                </label>
+                <select id="repaymentPreference" name="repaymentPreference" required class="form-control">
+                  <option value="Monthly Interest-Only & Prepayment Anytime" selected>Monthly Interest-Only (Principal at completion / Prepay anytime)</option>
+                  <option value="Milestone-Linked Repayment">Milestone / Secondary Event Linked</option>
+                  <option value="Standard Amortized Term">Standard Amortized Monthly Repayment</option>
+                  <option value="Custom Executive Structuring">Custom Executive Bespoke Structuring</option>
+                </select>
+              </div>
+
               <!-- Preferred Contact Method Dropdown -->
               <div class="form-group">
                 <label for="preferredContact" class="form-label">
@@ -575,7 +612,7 @@
         </p>
 
         <!-- New Image-Based Branding above copyright line -->
-        <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="footer-logo">
+        <img src="/assets/images/logo-light.svg" alt="Manthan Capital PTE" class="footer-logo" width="310" height="64">
 
         <div class="footer-bottom-row">
           <div>
