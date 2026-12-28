@@ -1324,6 +1324,7 @@ function initWebMCPTools() {
  */
 function initInteractiveTools() {
   initEsopCalculator();
+  initFacilityRepaymentSimulator();
   initDilutionSimulator();
   initEligibilityChecker();
 }
@@ -1459,8 +1460,15 @@ function initEsopCalculator() {
 
   if (currencySelect) {
     currencySelect.addEventListener('change', () => {
-      if (currencySelect.value === 'INR' && taxJurisdiction && taxJurisdiction.value === 'singapore') {
-        taxJurisdiction.value = 'india';
+      if (currencySelect.value === 'INR') {
+        if (taxJurisdiction && taxJurisdiction.value === 'singapore') {
+          taxJurisdiction.value = 'india';
+        }
+        if (strikeInput && strikeInput.value === '1.50') strikeInput.value = '150';
+        if (fmvInput && fmvInput.value === '12.00') fmvInput.value = '1200';
+      } else {
+        if (strikeInput && strikeInput.value === '150') strikeInput.value = '1.50';
+        if (fmvInput && fmvInput.value === '1200') fmvInput.value = '12.00';
       }
       calculate();
     });
@@ -1499,6 +1507,368 @@ function initEsopCalculator() {
     });
   }
 
+  calculate();
+}
+
+/**
+ * Facility Repayment & Prepayment Simulator (Monthly Interest-Only Model)
+ */
+function initFacilityRepaymentSimulator() {
+  const currencySelect = document.getElementById('facCurrencySelect');
+  const principalInput = document.getElementById('facPrincipalInput');
+  const principalRange = document.getElementById('facPrincipalRange');
+  const principalDisplay = document.getElementById('facPrincipalDisplay');
+  const facPrincipalTicks = document.getElementById('facPrincipalTicks');
+  const rateInput = document.getElementById('facInterestRateInput');
+  const rateRange = document.getElementById('facInterestRateRange');
+  const rateDisplay = document.getElementById('facInterestRateDisplay');
+  const tenorSelect = document.getElementById('facTenorSelect');
+  const prepayToggle = document.getElementById('facPrepayToggle');
+  const prepayControls = document.getElementById('facPrepayControls');
+  const prepayMonthSelect = document.getElementById('facPrepayMonthSelect');
+  const prepayAmountInput = document.getElementById('facPrepayAmountInput');
+  const prepayAmountRange = document.getElementById('facPrepayAmountRange');
+  const prepayAmountDisplay = document.getElementById('facPrepayAmountDisplay');
+  const btnReset = document.getElementById('btnResetFacilityCalc');
+
+  const summaryCurrencyBadge = document.getElementById('facSummaryCurrencyBadge');
+  const initialMonthlyDisplay = document.getElementById('facInitialMonthlyDisplay');
+  const revisedCard = document.getElementById('facRevisedCard');
+  const revisedMonthlyDisplay = document.getElementById('facRevisedMonthlyDisplay');
+  const monthlySavedDisplay = document.getElementById('facMonthlySavedDisplay');
+  const totalSavedDisplay = document.getElementById('facTotalSavedDisplay');
+  const finalPrincipalDisplay = document.getElementById('facFinalPrincipalDisplay');
+  const principalNote = document.getElementById('facPrincipalNote');
+  const totalInterestDisplay = document.getElementById('facTotalInterestDisplay');
+  const interestNote = document.getElementById('facInterestNote');
+  const btnToggleSchedule = document.getElementById('btnToggleFacSchedule');
+  const scheduleWrapper = document.getElementById('facScheduleWrapper');
+  const scheduleBody = document.getElementById('facScheduleBody');
+
+  if (!principalInput || !rateRange || !tenorSelect) return;
+
+  let currentFacCurrency = 'SGD';
+
+  const formatMoney = (val, curr) => {
+    if (curr === 'INR') {
+      const rounded = Math.round(val);
+      const formatted = rounded.toLocaleString('en-IN');
+      if (rounded >= 10000000) {
+        return `₹ ${formatted} (${(rounded / 10000000).toFixed(2)} Cr)`;
+      } else if (rounded >= 100000) {
+        return `₹ ${formatted} (${(rounded / 100000).toFixed(1)} L)`;
+      }
+      return `₹ ${formatted}`;
+    }
+    const sym = curr === 'EUR' ? '€' : (curr === 'GBP' ? '£' : (curr === 'USD' ? 'US$' : 'SGD'));
+    return `${sym} ${Math.round(val).toLocaleString('en-US')}`;
+  };
+
+  const formatMoneyExact = (val, curr) => {
+    if (curr === 'INR') {
+      return `₹ ${val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    const sym = curr === 'EUR' ? '€' : (curr === 'GBP' ? '£' : (curr === 'USD' ? 'US$' : 'SGD'));
+    return `${sym} ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
+
+  // Sync tenor with prepay month options
+  const updatePrepayMonths = () => {
+    const tenor = parseInt(tenorSelect.value, 10) || 12;
+    const currentSelected = parseInt(prepayMonthSelect.value, 10) || Math.min(4, tenor - 1);
+    prepayMonthSelect.innerHTML = '';
+    for (let m = 2; m < tenor; m++) {
+      const opt = document.createElement('option');
+      opt.value = m;
+      opt.textContent = `End of Month ${m} (Month ${m} of ${tenor})`;
+      if (m === currentSelected || (currentSelected >= tenor && m === Math.floor(tenor / 2))) {
+        opt.selected = true;
+      }
+      prepayMonthSelect.appendChild(opt);
+    }
+  };
+
+  const calculate = () => {
+    const curr = currencySelect ? currencySelect.value : 'SGD';
+    const isINR = curr === 'INR';
+    const minAllowed = isINR ? 500000 : 10000;
+    const defaultVal = isINR ? 15000000 : 200000;
+    const principal = Math.max(minAllowed, parseFloat(principalInput.value) || defaultVal);
+    const annualRate = (parseFloat(rateRange.value) || 8.5) / 100;
+    const monthlyRate = annualRate / 12;
+    const tenor = parseInt(tenorSelect.value, 10) || 12;
+
+    if (summaryCurrencyBadge) summaryCurrencyBadge.textContent = isINR ? 'INR (₹)' : curr;
+    if (principalDisplay) principalDisplay.textContent = formatMoney(principal, curr);
+    if (rateDisplay) rateDisplay.textContent = `${(annualRate * 100).toFixed(2)}%`;
+
+    // Max prepay amount is principal - minimum remaining
+    const minReserve = isINR ? 500000 : 10000;
+    const maxPrepay = Math.max(minReserve, principal - minReserve);
+    if (prepayAmountRange) {
+      prepayAmountRange.max = maxPrepay;
+      if (parseFloat(prepayAmountRange.value) > maxPrepay) {
+        prepayAmountRange.value = isINR ? Math.min(3000000, maxPrepay) : Math.min(50000, maxPrepay);
+      }
+    }
+    const isPrepayEnabled = prepayToggle ? prepayToggle.checked : false;
+    if (prepayControls) {
+      prepayControls.style.display = isPrepayEnabled ? 'block' : 'none';
+      prepayControls.style.opacity = isPrepayEnabled ? '1' : '0.5';
+    }
+
+    const prepayMonth = prepayMonthSelect ? (parseInt(prepayMonthSelect.value, 10) || 4) : 4;
+    const defaultPrepayVal = isINR ? 3000000 : 50000;
+    const prepayAmount = isPrepayEnabled
+      ? Math.min(maxPrepay, Math.max(minReserve, parseFloat(prepayAmountInput.value) || defaultPrepayVal))
+      : 0;
+
+    if (prepayAmountDisplay) prepayAmountDisplay.textContent = formatMoney(prepayAmount, curr);
+
+    // Initial monthly interest-only payment
+    const initialMonthlyInterest = principal * monthlyRate;
+    if (initialMonthlyDisplay) {
+      initialMonthlyDisplay.innerHTML = `${formatMoneyExact(initialMonthlyInterest, curr)} <span style="font-size: 1rem; font-weight: 400; color: #a8bcd4;">/ mo</span>`;
+    }
+
+    // Schedule and interest tracking
+    let currentBalance = principal;
+    let totalInterestPaid = 0;
+    let scheduleRows = '';
+
+    for (let m = 1; m <= tenor; m++) {
+      const startBal = currentBalance;
+      const monthInterest = currentBalance * monthlyRate;
+      totalInterestPaid += monthInterest;
+      let monthPrepay = 0;
+
+      if (isPrepayEnabled && m === prepayMonth && prepayAmount > 0) {
+        monthPrepay = prepayAmount;
+        currentBalance -= monthPrepay;
+      }
+
+      const isPrepayRow = monthPrepay > 0;
+      scheduleRows += `
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); ${isPrepayRow ? 'background: rgba(184,149,106,0.15);' : ''}">
+          <td style="padding: 0.45rem 0.65rem; font-weight: ${isPrepayRow ? '700' : '400'}; color: ${isPrepayRow ? 'var(--color-gold-light)' : '#ffffff'};">
+            M${m}${isPrepayRow ? ' ⚡' : ''}
+          </td>
+          <td style="padding: 0.45rem 0.65rem; color: #ffffff;">${formatMoney(startBal, curr)}</td>
+          <td style="padding: 0.45rem 0.65rem; color: #a8bcd4;">${formatMoneyExact(monthInterest, curr)}</td>
+          <td style="padding: 0.45rem 0.65rem; color: ${isPrepayRow ? '#68d391' : 'rgba(255,255,255,0.3)'}; font-weight: ${isPrepayRow ? '700' : '400'};">
+            ${isPrepayRow ? formatMoney(monthPrepay, curr) : '—'}
+          </td>
+          <td style="padding: 0.45rem 0.65rem; font-weight: 600; color: #ffffff;">${formatMoney(currentBalance, curr)}</td>
+        </tr>
+      `;
+    }
+
+    if (scheduleBody) scheduleBody.innerHTML = scheduleRows;
+
+    // Post-prepayment revised interest
+    const revisedPrincipal = currentBalance;
+    const revisedMonthlyInterest = revisedPrincipal * monthlyRate;
+    const monthlySaved = initialMonthlyInterest - revisedMonthlyInterest;
+    const monthsRemaining = Math.max(0, tenor - prepayMonth);
+    const totalInterestSaved = monthlySaved * monthsRemaining;
+
+    if (revisedCard) {
+      revisedCard.style.display = isPrepayEnabled && prepayAmount > 0 ? 'block' : 'none';
+    }
+
+    if (revisedMonthlyDisplay) {
+      revisedMonthlyDisplay.innerHTML = `${formatMoneyExact(revisedMonthlyInterest, curr)} <span style="font-size: 1rem; font-weight: 400; color: rgba(255,255,255,0.7);">/ mo</span>`;
+    }
+
+    if (monthlySavedDisplay) {
+      monthlySavedDisplay.textContent = `${formatMoneyExact(monthlySaved, curr)}`;
+    }
+
+    if (totalSavedDisplay) {
+      totalSavedDisplay.textContent = `${formatMoneyExact(totalInterestSaved, curr)}`;
+    }
+
+    if (finalPrincipalDisplay) {
+      finalPrincipalDisplay.textContent = formatMoney(currentBalance, curr);
+    }
+
+    if (principalNote) {
+      principalNote.textContent = isPrepayEnabled && prepayAmount > 0
+        ? `Reduced by ${formatMoney(prepayAmount, curr)} prepayment`
+        : `Bullet settlement at Month ${tenor}`;
+    }
+
+    if (totalInterestDisplay) {
+      totalInterestDisplay.textContent = formatMoneyExact(totalInterestPaid, curr);
+    }
+  };
+
+  // Currency change handler with scaling
+  if (currencySelect) {
+    currencySelect.addEventListener('change', () => {
+      const newCurr = currencySelect.value;
+      if (newCurr === 'INR' && currentFacCurrency !== 'INR') {
+        if (principalRange) {
+          principalRange.min = '2500000';
+          principalRange.max = '150000000';
+          principalRange.step = '500000';
+          principalRange.value = '15000000';
+        }
+        if (principalInput) {
+          principalInput.value = '15000000';
+          principalInput.min = '2500000';
+          principalInput.step = '500000';
+        }
+        if (prepayAmountRange) {
+          prepayAmountRange.min = '500000';
+          prepayAmountRange.step = '500000';
+          prepayAmountRange.value = '3000000';
+        }
+        if (prepayAmountInput) {
+          prepayAmountInput.value = '3000000';
+          prepayAmountInput.min = '500000';
+          prepayAmountInput.step = '500000';
+        }
+        if (facPrincipalTicks) {
+          facPrincipalTicks.innerHTML = `
+            <span>₹25 Lakhs</span>
+            <span>₹1 Crore</span>
+            <span>₹5 Crores</span>
+            <span>₹15 Crores+</span>
+          `;
+        }
+      } else if (newCurr !== 'INR' && currentFacCurrency === 'INR') {
+        if (principalRange) {
+          principalRange.min = '50000';
+          principalRange.max = '2000000';
+          principalRange.step = '10000';
+          principalRange.value = '200000';
+        }
+        if (principalInput) {
+          principalInput.value = '200000';
+          principalInput.min = '50000';
+          principalInput.step = '5000';
+        }
+        if (prepayAmountRange) {
+          prepayAmountRange.min = '10000';
+          prepayAmountRange.step = '5000';
+          prepayAmountRange.value = '50000';
+        }
+        if (prepayAmountInput) {
+          prepayAmountInput.value = '50000';
+          prepayAmountInput.min = '5000';
+          prepayAmountInput.step = '5000';
+        }
+        if (facPrincipalTicks) {
+          facPrincipalTicks.innerHTML = `
+            <span>50,000</span>
+            <span>500,000</span>
+            <span>1,000,000</span>
+            <span>2,000,000+</span>
+          `;
+        }
+      }
+      currentFacCurrency = newCurr;
+      calculate();
+    });
+  }
+
+  if (principalRange && principalInput) {
+    principalRange.addEventListener('input', () => {
+      principalInput.value = principalRange.value;
+      calculate();
+    });
+    principalInput.addEventListener('input', () => {
+      principalRange.value = principalInput.value;
+      calculate();
+    });
+  }
+
+  if (rateRange && rateInput) {
+    rateRange.addEventListener('input', () => {
+      if (rateInput) rateInput.value = rateRange.value;
+      calculate();
+    });
+  }
+
+  if (tenorSelect) {
+    tenorSelect.addEventListener('change', () => {
+      updatePrepayMonths();
+      calculate();
+    });
+  }
+
+  if (prepayToggle) {
+    prepayToggle.addEventListener('change', calculate);
+  }
+
+  if (prepayMonthSelect) {
+    prepayMonthSelect.addEventListener('change', calculate);
+  }
+
+  if (prepayAmountRange && prepayAmountInput) {
+    prepayAmountRange.addEventListener('input', () => {
+      prepayAmountInput.value = prepayAmountRange.value;
+      calculate();
+    });
+    prepayAmountInput.addEventListener('input', () => {
+      prepayAmountRange.value = prepayAmountInput.value;
+      calculate();
+    });
+  }
+
+  if (btnToggleSchedule && scheduleWrapper) {
+    let scheduleOpen = false;
+    btnToggleSchedule.addEventListener('click', () => {
+      scheduleOpen = !scheduleOpen;
+      scheduleWrapper.style.display = scheduleOpen ? 'block' : 'none';
+      btnToggleSchedule.textContent = scheduleOpen ? 'Hide Full Schedule (▴)' : 'View Full Schedule (▾)';
+    });
+    scheduleWrapper.style.display = 'none'; // default collapsed
+  }
+
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      if (currencySelect) currencySelect.value = 'SGD';
+      currentFacCurrency = 'SGD';
+      if (principalRange) {
+        principalRange.min = '50000';
+        principalRange.max = '2000000';
+        principalRange.step = '10000';
+        principalRange.value = '200000';
+      }
+      if (principalInput) {
+        principalInput.value = '200000';
+        principalInput.min = '50000';
+        principalInput.step = '5000';
+      }
+      if (facPrincipalTicks) {
+        facPrincipalTicks.innerHTML = `
+          <span>50,000</span>
+          <span>500,000</span>
+          <span>1,000,000</span>
+          <span>2,000,000+</span>
+        `;
+      }
+      if (rateRange) rateRange.value = 8.5;
+      if (tenorSelect) tenorSelect.value = 12;
+      if (prepayToggle) prepayToggle.checked = true;
+      updatePrepayMonths();
+      if (prepayAmountRange) {
+        prepayAmountRange.min = '10000';
+        prepayAmountRange.step = '5000';
+        prepayAmountRange.value = '50000';
+      }
+      if (prepayAmountInput) {
+        prepayAmountInput.value = '50000';
+        prepayAmountInput.min = '5000';
+        prepayAmountInput.step = '5000';
+      }
+      calculate();
+    });
+  }
+
+  updatePrepayMonths();
   calculate();
 }
 
@@ -1853,6 +2223,12 @@ function initEligibilityChecker() {
   const tabPersonal = document.getElementById('tabPersonalTrack');
   const panelStartup = document.getElementById('startupCheckerPanel');
   const panelPersonal = document.getElementById('personalCheckerPanel');
+  const checkerCurrencySelect = document.getElementById('checkerCurrencySelect');
+
+  const checkStartupTraction = document.getElementById('checkStartupTraction');
+  const checkStartupCheck = document.getElementById('checkStartupCheck');
+  const checkPersonalAi = document.getElementById('checkPersonalAi');
+  const checkPersonalAmount = document.getElementById('checkPersonalAmount');
 
   const resultBox = document.getElementById('checkerResultBox');
   const trackLabel = document.getElementById('resultTrackLabel');
@@ -1865,6 +2241,97 @@ function initEligibilityChecker() {
   if (!tabStartup || !tabPersonal || !panelStartup || !panelPersonal || !resultBox) return;
 
   let activeTrack = 'startup'; // 'startup' | 'personal'
+
+  const currencyOptionsMap = {
+    INR: {
+      traction: {
+        traction_mid: '₹85 Lakhs – ₹4.25 Crores ARR (~US$100k – $500k ARR)',
+        traction_high: 'Exceeding ₹4.25 Crores ARR (>US$500k ARR)',
+        traction_low: 'Under ₹85 Lakhs ARR with Active Pilot Users',
+        pre_rev: 'Pre-Revenue with Working Technical Prototype'
+      },
+      check: {
+        check_target: '₹2 Crores – ₹12.5 Crores (Core Check Size: ~US$250k – $1.5M)',
+        check_small: 'Under ₹2 Crores (<US$250k)',
+        check_large: 'Exceeding ₹12.5 Crores (Requires Syndicate Co-leads)'
+      },
+      personalAi: {
+        ai_yes: 'Yes — Meet S$2M Net Assets (~₹12.5 Cr) or S$300k (~₹1.8 Cr) Income',
+        ai_progress: 'Approaching Criteria / Working Towards Standing',
+        ai_no: 'Not Accredited (Seeking Executive Cash-Flow Facility)'
+      },
+      personalAmount: {
+        amt_mid: '₹1.25 Crores – ₹3.15 Crores (~SGD 200k – 500k)',
+        amt_high: '₹3.15 Crores – ₹6.3 Crores+ (~SGD 500k – 1M+)',
+        amt_low: '₹30 Lakhs – ₹1.25 Crores (~SGD 50k – 200k)'
+      }
+    },
+    USD: {
+      traction: {
+        traction_mid: 'US$100,000 – US$500,000 ARR',
+        traction_high: 'Exceeding US$500,000 ARR',
+        traction_low: 'Under US$100,000 ARR with Active Pilot Users',
+        pre_rev: 'Pre-Revenue with Working Technical Prototype'
+      },
+      check: {
+        check_target: 'US$250,000 – US$1,500,000 (Core Check Size)',
+        check_small: 'Under US$250,000',
+        check_large: 'Exceeding US$1,500,000 (Requires Syndicate Co-leads)'
+      },
+      personalAi: {
+        ai_yes: 'Yes — Meet S$2M Net Assets (~US$1.5M) or S$300k (~US$225k) Income',
+        ai_progress: 'Approaching Criteria / Working Towards Standing',
+        ai_no: 'Not Accredited (Seeking Executive Cash-Flow Facility)'
+      },
+      personalAmount: {
+        amt_mid: 'US$150,000 – US$375,000',
+        amt_high: 'US$375,000 – US$750,000+',
+        amt_low: 'US$35,000 – US$150,000'
+      }
+    },
+    SGD: {
+      traction: {
+        traction_mid: 'SGD 135,000 – SGD 675,000 ARR',
+        traction_high: 'Exceeding SGD 675,000 ARR',
+        traction_low: 'Under SGD 135,000 ARR with Active Pilot Users',
+        pre_rev: 'Pre-Revenue with Working Technical Prototype'
+      },
+      check: {
+        check_target: 'SGD 340,000 – SGD 2,000,000 (Core Check Size)',
+        check_small: 'Under SGD 340,000',
+        check_large: 'Exceeding SGD 2,000,000 (Requires Syndicate Co-leads)'
+      },
+      personalAi: {
+        ai_yes: 'Yes — Meet S$2M Net Assets or S$300k Income Criteria',
+        ai_progress: 'Approaching Criteria / Working Towards Standing',
+        ai_no: 'Not Accredited (Seeking Executive Cash-Flow Facility)'
+      },
+      personalAmount: {
+        amt_mid: 'SGD 200,000 – SGD 500,000',
+        amt_high: 'SGD 500,000 – SGD 1,000,000+',
+        amt_low: 'SGD 50,000 – SGD 200,000'
+      }
+    }
+  };
+
+  const updateCheckerCurrencyLabels = () => {
+    const curr = checkerCurrencySelect ? checkerCurrencySelect.value : 'INR';
+    const map = currencyOptionsMap[curr] || currencyOptionsMap.INR;
+
+    const updateSelect = (selectEl, optionsObj) => {
+      if (!selectEl) return;
+      Array.from(selectEl.options).forEach(opt => {
+        if (optionsObj[opt.value]) {
+          opt.textContent = optionsObj[opt.value];
+        }
+      });
+    };
+
+    updateSelect(checkStartupTraction, map.traction);
+    updateSelect(checkStartupCheck, map.check);
+    updateSelect(checkPersonalAi, map.personalAi);
+    updateSelect(checkPersonalAmount, map.personalAmount);
+  };
 
   const updateTrackDisplay = () => {
     if (activeTrack === 'startup') {
@@ -1909,6 +2376,13 @@ function initEligibilityChecker() {
     updateTrackDisplay();
   });
 
+  if (checkerCurrencySelect) {
+    checkerCurrencySelect.addEventListener('change', () => {
+      updateCheckerCurrencyLabels();
+      evaluate();
+    });
+  }
+
   const evaluate = () => {
     if (activeTrack === 'startup') {
       evaluateStartup();
@@ -1918,6 +2392,7 @@ function initEligibilityChecker() {
   };
 
   const evaluateStartup = () => {
+    const curr = checkerCurrencySelect ? checkerCurrencySelect.value : 'INR';
     const stage = document.getElementById('checkStartupStage')?.value || 'seed';
     const sector = document.getElementById('checkStartupSector')?.value || 'fintech';
     const jurisdiction = document.getElementById('checkStartupJurisdiction')?.value || 'sg_inc';
@@ -1959,9 +2434,12 @@ function initEligibilityChecker() {
     if (jurisdiction === 'sg_inc') {
       score += 25;
       bullets.push('Jurisdiction Match: Singapore incorporation provides ideal legal certainty and governance.');
-    } else if (jurisdiction === 'india' || jurisdiction === 'se_asia') {
+    } else if (jurisdiction === 'india') {
+      score += 22;
+      bullets.push('India Cross-Border Entity: We actively support Indian founders with direct syndicate checks and Singapore flip bridge advisory.');
+    } else if (jurisdiction === 'se_asia') {
       score += 20;
-      bullets.push('Regional Footprint: We support ASEAN and Indian operating companies via Singapore holding structures.');
+      bullets.push('Regional Footprint: We support ASEAN operating companies via Singapore holding structures.');
     } else {
       score += 10;
       bullets.push('International Jurisdiction: May require establishing a Singapore subsidiary or holding company.');
@@ -1970,7 +2448,7 @@ function initEligibilityChecker() {
     // Traction weight: 15%
     if (traction === 'traction_high' || traction === 'traction_mid') {
       score += 15;
-      bullets.push('Validated Traction: Proven revenue momentum supports immediate investment committee review.');
+      bullets.push(`Validated Traction: Proven revenue momentum (${curr} basis) supports immediate investment committee review.`);
     } else if (traction === 'traction_low') {
       score += 10;
       bullets.push('Early Traction: Active pilot engagements and customer validation demonstrate momentum.');
@@ -1994,6 +2472,7 @@ function initEligibilityChecker() {
   };
 
   const evaluatePersonal = () => {
+    const curr = checkerCurrencySelect ? checkerCurrencySelect.value : 'INR';
     const persona = document.getElementById('checkPersonalPersona')?.value || 'executive';
     const asset = document.getElementById('checkPersonalAsset')?.value || 'esop';
     const aiStatus = document.getElementById('checkPersonalAi')?.value || 'ai_yes';
@@ -2018,7 +2497,7 @@ function initEligibilityChecker() {
     // Collateral / Asset weight: 35%
     if (asset === 'esop') {
       score += 35;
-      bullets.push('Target Facility: Eligible for Non-Dilutive ESOP Exercise Financing (up to 100% of strike + tax).');
+      bullets.push(`Target Facility: Eligible for Non-Dilutive ESOP Exercise Financing (up to 100% of strike + tax in ${curr === 'INR' ? '₹ INR' : curr}).`);
     } else if (asset === 'public_stocks') {
       score += 35;
       bullets.push('Liquid Collateral: Eligible for equity-backed bridge facility with high LTV (up to 60-70%).');
@@ -2036,7 +2515,9 @@ function initEligibilityChecker() {
     // AI Status weight: 25%
     if (aiStatus === 'ai_yes') {
       score += 25;
-      bullets.push('Accredited Investor: Meets MAS SFA Section 4A criteria (S$2M net personal assets or S$300k annual income).');
+      bullets.push(curr === 'INR'
+        ? 'Accredited Investor: Meets MAS SFA Section 4A criteria (S$2M / ~₹12.5 Cr net personal assets or S$300k / ~₹1.8 Cr annual income).'
+        : 'Accredited Investor: Meets MAS SFA Section 4A criteria (S$2M net personal assets or S$300k annual income).');
     } else if (aiStatus === 'ai_progress') {
       score += 15;
       bullets.push('Approaching AI Criteria: Custom private structuring available under individual assessment.');
@@ -2116,6 +2597,7 @@ function initEligibilityChecker() {
     input.addEventListener('change', evaluate);
   });
 
+  updateCheckerCurrencyLabels();
   updateTrackDisplay();
 }
 

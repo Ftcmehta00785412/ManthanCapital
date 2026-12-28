@@ -47,10 +47,7 @@
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/images/logo-light.svg" as="image" type="image/svg+xml">
 
-  <!-- Inter Google Font & Stylesheet -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Core Institutional Stylesheet (Self-Hosted Inter Latin Variable Font) -->
   <link rel="stylesheet" href="/assets/css/style.css">
 
   <!-- WebApplication Structured Data (JSON-LD) -->
@@ -347,7 +344,7 @@
                 <span id="facPrincipalDisplay" style="font-weight: 700; color: var(--color-navy); font-size: 1.05rem;">SGD 200,000</span>
               </div>
               <input type="range" id="facPrincipalRange" min="50000" max="2000000" step="10000" value="200000" class="calc-slider" style="width: 100%; accent-color: var(--color-gold);">
-              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.25rem;">
+              <div id="facPrincipalTicks" style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.25rem;">
                 <span>50,000</span>
                 <span>500,000</span>
                 <span>1,000,000</span>
@@ -766,15 +763,23 @@
         </div>
 
         <div style="max-width: 900px; margin: 0 auto;">
-          <!-- Track Selector Segmented Tabs -->
-          <div style="display: flex; justify-content: center; margin-bottom: 2.5rem;">
-            <div style="display: inline-flex; padding: 4px; background: #e2e8f0; border-radius: var(--radius-sm); width: 100%; max-width: 580px;">
+          <!-- Track Selector Segmented Tabs & Currency Selector -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: inline-flex; padding: 4px; background: #e2e8f0; border-radius: var(--radius-sm); width: 100%; max-width: 580px; flex: 1;">
               <button type="button" id="tabStartupTrack" class="checker-tab-btn active" style="flex: 1; padding: 0.85rem 1.25rem; font-size: 0.95rem; font-weight: 700; border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s; background: var(--color-navy); color: #ffffff;" aria-pressed="true">
                 Startup Venture Funding
               </button>
               <button type="button" id="tabPersonalTrack" class="checker-tab-btn" style="flex: 1; padding: 0.85rem 1.25rem; font-size: 0.95rem; font-weight: 700; border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s; background: transparent; color: var(--color-navy);" aria-pressed="false">
                 Personal Executive Liquidity
               </button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; background: #ffffff; padding: 0.4rem 0.85rem; border: 1px solid var(--color-border); border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+              <label for="checkerCurrencySelect" style="font-size: 0.85rem; font-weight: 700; color: var(--color-navy); white-space: nowrap;">Currency:</label>
+              <select id="checkerCurrencySelect" style="font-size: 0.85rem; padding: 0.35rem 0.65rem; border: 1px solid var(--color-border); border-radius: 4px; background: var(--color-surface); color: var(--color-navy); font-weight: 700; cursor: pointer;">
+                <option value="INR" selected>INR (₹)</option>
+                <option value="USD">USD ($)</option>
+                <option value="SGD">SGD (S$)</option>
+              </select>
             </div>
           </div>
 
@@ -823,9 +828,9 @@
               <div>
                 <label for="checkStartupTraction" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Current Annualized Traction / Run-Rate *</label>
                 <select id="checkStartupTraction" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
-                  <option value="traction_mid" selected>US$100,000 – US$500,000 ARR</option>
-                  <option value="traction_high">Exceeding US$500,000 ARR</option>
-                  <option value="traction_low">Under US$100,000 ARR with Active Pilot Users</option>
+                  <option value="traction_mid" selected>₹85 Lakhs – ₹4.25 Crores ARR (~US$100k – $500k ARR)</option>
+                  <option value="traction_high">Exceeding ₹4.25 Crores ARR (>US$500k ARR)</option>
+                  <option value="traction_low">Under ₹85 Lakhs ARR with Active Pilot Users</option>
                   <option value="pre_rev">Pre-Revenue with Working Technical Prototype</option>
                 </select>
               </div>
@@ -835,9 +840,9 @@
             <div style="margin-bottom: 1.5rem;">
               <label for="checkStartupCheck" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Target Round Allocation Check</label>
               <select id="checkStartupCheck" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
-                <option value="check_target" selected>US$250,000 – US$1,500,000 (Core Check Size)</option>
-                <option value="check_small">Under US$250,000</option>
-                <option value="check_large">Exceeding US$1,500,000 (Requires Syndicate Co-leads)</option>
+                <option value="check_target" selected>₹2 Crores – ₹12.5 Crores (Core Check Size: ~US$250k – $1.5M)</option>
+                <option value="check_small">Under ₹2 Crores (&lt;US$250k)</option>
+                <option value="check_large">Exceeding ₹12.5 Crores (Requires Syndicate Co-leads)</option>
               </select>
             </div>
           </div>
@@ -877,7 +882,7 @@
               <div>
                 <label for="checkPersonalAi" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">MAS Accredited Investor Standing *</label>
                 <select id="checkPersonalAi" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
-                  <option value="ai_yes" selected>Yes — Meet S$2M Net Assets or S$300k Income Criteria</option>
+                  <option value="ai_yes" selected>Yes — Meet S$2M Net Assets (~₹12.5 Cr) or S$300k (~₹1.8 Cr) Income</option>
                   <option value="ai_progress">Approaching Criteria / Working Towards Standing</option>
                   <option value="ai_no">Not Accredited (Seeking Executive Cash-Flow Facility)</option>
                 </select>
@@ -887,9 +892,9 @@
               <div>
                 <label for="checkPersonalAmount" style="font-size: 0.88rem; font-weight: 600; color: var(--color-navy); display: block; margin-bottom: 0.4rem;">Target Liquidity Requirement *</label>
                 <select id="checkPersonalAmount" class="checker-input" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.92rem; color: var(--color-navy); background: #ffffff;">
-                  <option value="amt_mid" selected>SGD 200,000 – SGD 500,000</option>
-                  <option value="amt_high">SGD 500,000 – SGD 1,000,000+</option>
-                  <option value="amt_low">SGD 50,000 – SGD 200,000</option>
+                  <option value="amt_mid" selected>₹1.25 Crores – ₹3.15 Crores (~SGD 200k – 500k)</option>
+                  <option value="amt_high">₹3.15 Crores – ₹6.3 Crores+ (~SGD 500k – 1M+)</option>
+                  <option value="amt_low">₹30 Lakhs – ₹1.25 Crores (~SGD 50k – 200k)</option>
                 </select>
               </div>
             </div>

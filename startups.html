@@ -47,10 +47,7 @@
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/images/logo-light.svg" as="image" type="image/svg+xml">
 
-  <!-- Inter Google Font & Stylesheet -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Core Institutional Stylesheet (Self-Hosted Inter Latin Variable Font) -->
   <link rel="stylesheet" href="/assets/css/style.css">
 
   <!-- WebPage Structured Data (JSON-LD) -->
@@ -741,12 +738,12 @@
                   Amount Sought <span class="required-asterisk">*</span>
                 </label>
                 <select id="amountSought" name="amountSought" required class="form-control">
-                  <option value="" disabled selected>Select Capital Range (USD)</option>
-                  <option value="< $250K">Less than US$250,000</option>
-                  <option value="$250K - $500K">US$250,000 – US$500,000</option>
-                  <option value="$500K - $1M">US$500,000 – US$1,000,000</option>
-                  <option value="$1M - $3M">US$1,000,000 – US$3,000,000</option>
-                  <option value="$3M+">US$3,000,000+</option>
+                  <option value="" disabled selected>Select Capital Range (USD / INR)</option>
+                  <option value="< $250K">Less than US$250,000 (&lt; ₹2.1 Crores)</option>
+                  <option value="$250K - $500K">US$250,000 – US$500,000 (~₹2.1 Cr – ₹4.2 Crores)</option>
+                  <option value="$500K - $1M">US$500,000 – US$1,000,000 (~₹4.2 Cr – ₹8.5 Crores)</option>
+                  <option value="$1M - $3M">US$1,000,000 – US$3,000,000 (~₹8.5 Cr – ₹25 Crores)</option>
+                  <option value="$3M+">US$3,000,000+ (₹25 Crores+)</option>
                 </select>
               </div>
 
