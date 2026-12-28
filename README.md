@@ -126,16 +126,58 @@ To configure your official institutional domain (`https://manthanworld.com`):
 ### Step 2: Configure DNS Records at Your Registrar
 Log in to your DNS registrar (e.g., Cloudflare, Namecheap, GoDaddy, Singtel, or Google Domains) and configure the following DNS records:
 
-| Type | Name / Host | Value / Target | TTL |
-| :--- | :--- | :--- | :--- |
-| **A Record** | `@` (or apex) | `75.2.60.5` *(Netlify's apex load balancer IP)* | Auto / 3600 |
-| **CNAME** | `www` | `your-site-name.netlify.app` | Auto / 3600 |
+| Type | Name / Host | Value / Target | TTL | Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| **A Record** | `@` (or apex) | `75.2.60.5` *(Netlify apex IP)* | Auto / 3600 | Web Traffic Apex |
+| **CNAME** | `www` | `your-site-name.netlify.app` | Auto / 3600 | Web Traffic Subdomain |
+| **TXT (DMARC)** | `_dmarc` | `v=DMARC1; p=reject; sp=reject; pct=100; rua=mailto:dmarc-reports@manthanworld.com; ruf=mailto:dmarc-reports@manthanworld.com; aspf=r; adkim=r;` | Auto / 3600 | Anti-Spoofing / Phishing Protection |
+| **TXT (SPF)** | `@` (or apex) | `v=spf1 include:_spf.google.com ~all` | Auto / 3600 | Email Sender Policy |
 
 ### Step 3: Enable Free Automated SSL Certificate
 1. Under **Domain management** → **HTTPS**, wait a few minutes for your DNS records to propagate globally.
 2. Click **Verify DNS configuration**.
 3. Once verified, Netlify will automatically provision a **free Let's Encrypt SSL/TLS Certificate** covering both `manthanworld.com` and `www.manthanworld.com`.
 4. Check **Force HTTPS** to ensure all traffic is securely redirected over TLS 1.3.
+
+---
+
+## 🛡️ Email Authentication & Anti-Spoofing (DMARC, SPF, DKIM)
+
+Gmail, Yahoo, and Microsoft Outlook enforce strict sender authentication standards. Without a **DMARC TXT record**, receivers cannot tell whether an email from `@manthanworld.com` is genuine or forged, resulting in rejected emails or spoofing vulnerabilities.
+
+### 1. DMARC Record (Required by Gmail & Yahoo)
+Add this TXT record at your DNS provider:
+- **Type:** `TXT`
+- **Host / Name:** `_dmarc` (or `_dmarc.manthanworld.com`)
+- **TTL:** `Auto` (or `3600`)
+- **Record Value (Strict Protection - Recommended):**
+  ```text
+  v=DMARC1; p=reject; sp=reject; pct=100; rua=mailto:dmarc-reports@manthanworld.com; ruf=mailto:dmarc-reports@manthanworld.com; aspf=r; adkim=r;
+  ```
+  *Explanation:*
+  - `p=reject`: Instructs Gmail, Yahoo, and Outlook to **completely drop and block** unauthorized emails pretending to come from `@manthanworld.com`.
+  - `sp=reject`: Extends the reject policy to all subdomains.
+  - `rua=mailto:...`: Aggregate reporting destination for daily delivery summaries.
+  *(Note: If you are testing outbound relays, you may temporarily set `p=quarantine;` to route suspicious emails to Spam before switching to `p=reject;`).*
+
+### 2. SPF Record
+Add this TXT record to authorize your outbound mail servers:
+- **Type:** `TXT`
+- **Host / Name:** `@` (or `manthanworld.com`)
+- **Record Value (Google Workspace):**
+  ```text
+  v=spf1 include:_spf.google.com ~all
+  ```
+- **Record Value (Microsoft 365):**
+  ```text
+  v=spf1 include:spf.protection.outlook.com ~all
+  ```
+
+### 3. DKIM Record
+Generate a 2048-bit DKIM key in your Google Workspace Admin Console (`Apps` → `Google Workspace` → `Gmail` → `Authenticate email`) or Microsoft 365 Admin, and publish the provided TXT/CNAME record (e.g., `google._domainkey`).
+
+### 4. BIND Zone File
+A complete DNS template is available in the root file `dns-records.txt`.
 
 ---
 

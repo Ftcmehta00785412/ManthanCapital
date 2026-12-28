@@ -76,6 +76,13 @@ app.get(['/.well-known/mcp/server-card.json', '/.well-known/mcp.json'], (req, re
   res.sendFile(path.join(__dirname, '.well-known', 'mcp', 'server-card.json'));
 });
 
+// RFC 9116 Security Policy & Vulnerability Disclosure
+app.get(['/.well-known/security.txt', '/security.txt'], (req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.sendFile(path.join(__dirname, '.well-known', 'security.txt'));
+});
+
 // Serve static assets with clean URL support (resolves /startups to startups.html)
 app.use(express.static(__dirname, { extensions: ['html'], dotfiles: 'allow' }));
 

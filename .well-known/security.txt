@@ -1,0 +1,11 @@
+# Manthan Capital PTE — Security & Vulnerability Disclosure Policy
+# RFC 9116 Compliant
+# Official Domain: manthanworld.com
+
+Contact: mailto:compliance@manthanworld.com
+Contact: mailto:privacy@manthanworld.com
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://manthanworld.com/.well-known/security.txt
+Policy: https://manthanworld.com/contact
+Acknowledgments: https://manthanworld.com/about

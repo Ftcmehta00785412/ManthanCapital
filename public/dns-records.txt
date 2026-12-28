@@ -1,0 +1,62 @@
+; ==============================================================================
+; Manthan Capital PTE (manthanworld.com) — Authoritative DNS Configuration
+; Includes DMARC, SPF, DKIM Anti-Spoofing and Anti-Phishing Security Protection
+; ==============================================================================
+; 
+; INSTRUCTIONS:
+; Log in to your DNS provider (Cloudflare, Namecheap, GoDaddy, Google Domains, etc.)
+; and add the following TXT and CNAME records to authenticate email sent from @manthanworld.com
+; and prevent spoofing/forgery across Gmail, Yahoo, and Microsoft Outlook.
+;
+; ------------------------------------------------------------------------------
+; 1. DMARC RECORD (Domain-based Message Authentication, Reporting & Conformance)
+; ------------------------------------------------------------------------------
+; Type: TXT
+; Name / Host: _dmarc (or _dmarc.manthanworld.com)
+; TTL: Auto or 3600
+;
+; Option A: Strict Enforcement (Recommended — Blocks all fake/spoofed emails immediately)
+_dmarc.manthanworld.com.  3600  IN  TXT  "v=DMARC1; p=reject; sp=reject; pct=100; rua=mailto:dmarc-reports@manthanworld.com; ruf=mailto:dmarc-reports@manthanworld.com; aspf=r; adkim=r;"
+;
+; Option B: Quarantine Enforcement (Sends fake/spoofed emails directly to Spam folder)
+; _dmarc.manthanworld.com.  3600  IN  TXT  "v=DMARC1; p=quarantine; sp=quarantine; pct=100; rua=mailto:dmarc-reports@manthanworld.com;"
+;
+; ------------------------------------------------------------------------------
+; 2. SPF RECORD (Sender Policy Framework)
+; ------------------------------------------------------------------------------
+; Type: TXT
+; Name / Host: @ (or manthanworld.com)
+; TTL: Auto or 3600
+;
+; If using Google Workspace (Gmail for @manthanworld.com):
+manthanworld.com.  3600  IN  TXT  "v=spf1 include:_spf.google.com ~all"
+;
+; If using Microsoft 365 (Exchange Online):
+; manthanworld.com.  3600  IN  TXT  "v=spf1 include:spf.protection.outlook.com ~all"
+;
+; If no outbound email servers are authorized (No email sent from domain):
+; manthanworld.com.  3600  IN  TXT  "v=spf1 -all"
+;
+; ------------------------------------------------------------------------------
+; 3. DKIM RECORD (DomainKeys Identified Mail)
+; ------------------------------------------------------------------------------
+; For Google Workspace:
+; 1. Go to Google Admin Console -> Apps -> Google Workspace -> Gmail -> Authenticate email
+; 2. Generate a new 2048-bit DKIM key
+; 3. Add the resulting TXT record:
+; Type: TXT
+; Name / Host: google._domainkey
+; Value: "v=DKIM1; k=rsa; p=MIIBIjAN..."
+;
+; ------------------------------------------------------------------------------
+; 4. WEB HOSTING RECORDS (Netlify / Cloudflare Pages)
+; ------------------------------------------------------------------------------
+; Type: A
+; Name / Host: @
+; Value: 75.2.60.5
+;
+; Type: CNAME
+; Name / Host: www
+; Value: manthan-capital.netlify.app. (or your custom Netlify/Cloudflare site name)
+;
+; ==============================================================================
