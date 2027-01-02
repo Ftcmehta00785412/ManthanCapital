@@ -1083,6 +1083,7 @@ function initHeroVideo() {
     }
 
     sourceApplied = true;
+    video.hidden = false;
     video.src = HERO_VIDEO.src;
     video.poster = HERO_VIDEO.poster;
     video.load();
